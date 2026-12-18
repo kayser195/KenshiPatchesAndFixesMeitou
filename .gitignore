@@ -1,0 +1,36 @@
+# Build output
+bin/
+obj/
+out/
+*.user
+.vs/
+.vscode/
+.idea/
+
+# Scratch and backup files
+*.bak
+*.orig
+*.tmp
+*~
+backup*/
+scratch*/
+
+# Never in this repository: the game client, Kenshi or Workshop folders
+MeitouClient/
+mods/
+workshop/
+
+# Other mods' .mod files (only this mod's own record-free one is kept)
+*.mod
+!KenshiPatchesAndFixesMeitou.mod
+
+# Generated from other authors' mods: kept out of this repository (README "This repository")
+data/
+conflicts.json
+conflicts.md
+left-out-assets.md
+reports/
+
+# Local notes (the full README with its tables, test plan and simulation results): never committed
+NOTES.local.md
+*.local.md

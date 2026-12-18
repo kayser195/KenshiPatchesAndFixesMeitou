@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Engine tests without a live game: the real base game data (found through KENSHI_PATH) loaded by the installed release's own loader, the mod's
+       data phase run through a real ModDataContext and its changes merged as ModHost merges them. Compiles against the publicized reference set (the
+       context's constructor and the merge checks are internal) and loads the installed release's assemblies at run time (Program.Resolve). -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MeitouPublicized>true</MeitouPublicized>
+    <MeitouGameDir Condition="'$(MeitouGameDir)' == ''">$(HOME)/.local/share/Meitou/versions/0.33.0</MeitouGameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Meitou.References" Version="0.33.0" />
+    <ProjectReference Include="../../KenshiPatchesAndFixesMeitou.csproj" />
+    <!-- The race rules report's view of the base game (tools/DataLint), checked against a run. -->
+    <Compile Include="../../tools/DataLint/ExplicitOverlay.cs" Link="DataLint/ExplicitOverlay.cs" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>MeitouGameDir</_Parameter1>
+      <_Parameter2>$(MeitouGameDir)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ModFolder</_Parameter1>
+      <_Parameter2>$(MSBuildProjectDirectory)/../../bin/Release/KenshiPatchesAndFixesMeitou</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

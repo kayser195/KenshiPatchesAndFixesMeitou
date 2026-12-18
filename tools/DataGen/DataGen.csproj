@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Generates data/<source>.json and conflicts.json/.md from the source mods' .mod files diffed against the base game. Runs the installed
+       MeitouClient's own data loader (Meitou.Data, Meitou.Core), so the base values are the merged ones the game sees. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The installed release the tool runs against; override with -p:MeitouGameDir=... -->
+    <MeitouGameDir Condition="'$(MeitouGameDir)' == ''">$(HOME)/.local/share/Meitou/versions/0.33.0</MeitouGameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Meitou.Core" HintPath="$(MeitouGameDir)/Meitou.Core.dll" />
+    <Reference Include="Meitou.Data" HintPath="$(MeitouGameDir)/Meitou.Data.dll" />
+    <Compile Include="../../src/Model/*.cs" Link="Model/%(Filename).cs" />
+  </ItemGroup>
+
+</Project>

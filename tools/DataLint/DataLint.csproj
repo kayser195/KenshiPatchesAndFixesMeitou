@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Read-only checker of a load order's game data: reads it with the installed MeitouClient's own loader (Meitou.Data, Meitou.Core), as DataGen
+       does, and reports data bugs of the classes the three source mods fix. Never writes to the mod's data. Also writes the race rules' report from
+       the mod's own rule code (src/Rules), linked here. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The installed release the tool runs against; override with -p:MeitouGameDir=... -->
+    <MeitouGameDir Condition="'$(MeitouGameDir)' == ''">$(HOME)/.local/share/Meitou/versions/0.33.0</MeitouGameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Meitou.Core" HintPath="$(MeitouGameDir)/Meitou.Core.dll" />
+    <Reference Include="Meitou.Data" HintPath="$(MeitouGameDir)/Meitou.Data.dll" />
+    <Compile Include="../../src/Model/*.cs" Link="Model/%(Filename).cs" />
+    <Compile Include="../../src/Rules/*.cs" Link="Rules/%(Filename).cs" />
+    <Compile Include="../DataGen/Statements.cs;../DataGen/Coverage.cs" Link="DataGen/%(Filename).cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,96 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- MeitouClient code mod (docs/modding.md "Writing a mod"): a class library on the game's runtime, referencing the game's assemblies without
+       copying them. The Release output folder is the mod folder: copy bin/Release/KenshiPatchesAndFixesMeitou/ to
+       <Kenshi>/mods/KenshiPatchesAndFixesMeitou/ (the DLL, meitou.json, the .mod, the Workshop .info and .img, data/, conflicts.json,
+       licenses/). -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>KenshiPatchesAndFixesMeitou</AssemblyName>
+    <RootNamespace>KenshiPatchesAndFixesMeitou</RootNamespace>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- The game loads one copy of each game assembly; nothing but the mod's own DLL belongs in the mod folder. -->
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!-- Release output goes straight into a folder named like the mod. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin/Release/KenshiPatchesAndFixesMeitou/</OutputPath>
+  </PropertyGroup>
+
+  <!-- The generator and the tests are projects of their own. -->
+  <ItemGroup>
+    <Compile Remove="tools/**;tests/**" />
+    <None Remove="tools/**;tests/**" />
+  </ItemGroup>
+
+  <!-- Default: the reference package of the installed release (0.33.0), public API only. -->
+  <ItemGroup Condition="'$(MeitouGameDir)' == ''">
+    <PackageReference Include="Meitou.References" Version="0.33.0" />
+  </ItemGroup>
+
+  <!-- Alternative: build against an installed MeitouClient release folder, e.g. -p:MeitouGameDir=$HOME/.local/share/Meitou/versions/0.33.0 -->
+  <ItemGroup Condition="'$(MeitouGameDir)' != ''">
+    <Reference Include="MeitouClient" HintPath="$(MeitouGameDir)/MeitouClient.dll" Private="false" />
+    <Reference Include="Meitou.Simulation" HintPath="$(MeitouGameDir)/Meitou.Simulation.dll" Private="false" />
+    <Reference Include="Meitou.Core" HintPath="$(MeitouGameDir)/Meitou.Core.dll" Private="false" />
+    <Reference Include="Meitou.Data" HintPath="$(MeitouGameDir)/Meitou.Data.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- The manifest, the record-free data mod that lists the mod in the launcher, the edit data, the conflict decisions and the licence notes.
+       The mod's Workshop identity: _KenshiPatchesAndFixesMeitou.info (its <id> is Workshop item 3858034539: FCS reads it to update that item
+       instead of making a new one), _KenshiPatchesAndFixesMeitou.img (the Workshop picture) and KenshiPatchesAndFixesMeitou.mod (FCS type 17,
+       0 records, the author and the Workshop description), all three byte-for-byte the files of the Workshop copy. PreserveNewest: a rebuild
+       copies them again only when the project's copy is newer, so a newer .info, .img or .mod FCS saved into the output folder is not replaced. -->
+  <ItemGroup>
+    <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="KenshiPatchesAndFixesMeitou.mod" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="_KenshiPatchesAndFixesMeitou.info" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="_KenshiPatchesAndFixesMeitou.img" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="data/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="conflicts.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="licenses/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The .mod must be a real FCS file (type 16 or 17 header, 0 records): MeitouClient refuses one shorter than its 4-byte file type or of a
+       type outside 8..17. The .info must name this mod and a Workshop id other than 0 (FCS writes 0 for a mod never uploaded, and uploads it as a
+       new item), and the picture must be there. -->
+  <Target Name="CheckPlaceholderMod" BeforeTargets="CopyFilesToOutputDirectory">
+    <PropertyGroup>
+      <_PlaceholderMod>$(MSBuildProjectDirectory)/KenshiPatchesAndFixesMeitou.mod</_PlaceholderMod>
+      <_PlaceholderModSize Condition="Exists('$(_PlaceholderMod)')">$([System.IO.File]::ReadAllText('$(_PlaceholderMod)').Length)</_PlaceholderModSize>
+    </PropertyGroup>
+    <Error Condition="'$(_PlaceholderModSize)' == '' Or $(_PlaceholderModSize) &lt; 32"
+           Text="KenshiPatchesAndFixesMeitou.mod is missing or too short ($(_PlaceholderModSize) characters): it must be an FCS type 16/17 header with 0 records." />
+  </Target>
+
+  <Target Name="CheckWorkshopInfo" BeforeTargets="CopyFilesToOutputDirectory">
+    <PropertyGroup>
+      <_WorkshopInfo>$(MSBuildProjectDirectory)/_KenshiPatchesAndFixesMeitou.info</_WorkshopInfo>
+      <_WorkshopInfoText Condition="Exists('$(_WorkshopInfo)')">$([System.IO.File]::ReadAllText('$(_WorkshopInfo)'))</_WorkshopInfoText>
+      <_WorkshopId>$([System.Text.RegularExpressions.Regex]::Match('$(_WorkshopInfoText)', '&lt;id&gt;\s*(\d+)\s*&lt;/id&gt;').Groups[1].Value)</_WorkshopId>
+    </PropertyGroup>
+    <Error Condition="'$(_WorkshopId)' == '' Or '$(_WorkshopId)' == '0'"
+           Text="_KenshiPatchesAndFixesMeitou.info is missing or has no Workshop id (id '$(_WorkshopId)'): FCS would upload the mod as a new item. Take it from the Workshop copy of item 3858034539." />
+    <Error Condition="!$(_WorkshopInfoText.Contains('&lt;mod&gt;KenshiPatchesAndFixesMeitou&lt;/mod&gt;'))"
+           Text="_KenshiPatchesAndFixesMeitou.info does not name the mod KenshiPatchesAndFixesMeitou (its folder and .mod name)." />
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/_KenshiPatchesAndFixesMeitou.img')"
+           Text="_KenshiPatchesAndFixesMeitou.img (the Workshop picture) is missing: take it from the Workshop copy of item 3858034539." />
+  </Target>
+
+  <!-- After the build: the output folder holds the Workshop identity, so copying it keeps the mod's Workshop item. -->
+  <Target Name="CheckOutputIdentity" AfterTargets="Build">
+    <Error Condition="!Exists('$(OutDir)_KenshiPatchesAndFixesMeitou.info') Or !Exists('$(OutDir)_KenshiPatchesAndFixesMeitou.img') Or !Exists('$(OutDir)KenshiPatchesAndFixesMeitou.mod')"
+           Text="the output folder $(OutDir) lacks _KenshiPatchesAndFixesMeitou.info, _KenshiPatchesAndFixesMeitou.img or KenshiPatchesAndFixesMeitou.mod." />
+  </Target>
+
+</Project>
