@@ -6,7 +6,8 @@ using Meitou.Content;
 using Meitou.Data;
 using Meitou.Data.Fcs;
 
-// tools/DataGen: generates the mod's data files and conflict report from the three source mods, diffed against the merged base game.
+// tools/DataGen: generates the mod's data files and conflict report from the three source mods and the small mods taken in whole, diffed
+// against the merged base game, and this mod's own sets (data/meitou.json, data/longercontracts.json) and Foodcube picture (icons/).
 // Usage: dotnet run --project tools/DataGen -- [--game <Kenshi folder>] [--sources <folder holding the source mod folders>] [--out <mod folder>]
 var options = Options.Parse(args);
 Environment.SetEnvironmentVariable("KENSHI_PATH", options.Game);
@@ -45,8 +46,18 @@ var upkAdds = read[0].Statements.Where(x => x.Edit.Op == EditOps.AddRecord).Sele
 foreach (var (copy, kept) in LeftOut.ShidanCopies.Where(c => !upkAdds.Contains(c.Value)))
     throw new InvalidOperationException($"shidan's {copy} is left out as a copy of {kept}, which the Unofficial Patches no longer adds");
 Console.WriteLine($"shidan: {LeftOut.ShidanCopies.Count} records the Unofficial Patches also adds left out, {LeftOut.Duplicates.Count} changes in all");
+foreach (var s in LeftOut.DeadHive)
+    Console.WriteLine($"left out by user decision (0.2.1, Dead Hive race group): {s.Source}:{s.Key} ({s.Edit.RecordName}, {s.Edit.Op})");
 foreach (var (reason, s) in LeftOut.LeftOutByUser)
     Console.WriteLine($"left out by user decision: {s.Source}:{s.Key} ({s.Edit.RecordName}): {reason}");
+// 0.2.0: the 29 small mods taken in whole (SmallMods), from the Workshop folder; Splints' edits mapped onto the Unofficial Patches' task (11a).
+var small = SmallMods.ReadAll(mods, previousData, db);
+string splintTask = "";
+for (int i = 0; i < small.Count; i++)
+{
+    if (small[i].Mod.Key == "splints" && small[i].Path is not null)
+        small[i] = small[i] with { Statements = SmallMods.Splints(small[i].Statements, read[0].Statements, out splintTask) };
+}
 
 
 // Stage 2: the data files of all three, each set whose file the game lacks left out (left-out-assets.md).
@@ -65,13 +76,57 @@ foreach (var (source, statements) in read)
     included[source.Key] = [.. file.ChangeSets.SelectMany(c => c.Edits).Select(EditKeys.Of)];
 }
 
+// Stage 3 (0.2.0): the small mods' data files, each one source of its own; a mod no longer installed keeps its earlier file whole.
+var otherMods = new Dictionary<string, List<Statement>?>(StringComparer.OrdinalIgnoreCase);
+List<Statement>? Other(string file)
+{
+    if (otherMods.TryGetValue(file, out var cached)) return cached;
+    string stem = Path.GetFileNameWithoutExtension(file);
+    return otherMods[file] = mods.TryGetValue(stem, out string? path) ? Statements.Read(stem, FcsReader.ReadFile(path), db) : null;
+}
+var smallFiles = new List<DataFile>();
+var smallCompared = new List<(string Source, List<Statement> Statements)>();
+foreach (var r in small)
+{
+    var notes = new List<string>();
+    DataFile file;
+    if (r.Path is null)
+    {
+        file = previousData[r.Mod.Key];
+        Console.WriteLine($"  {r.Mod.File} is not installed: data/{r.Mod.Key}.json carried from the earlier data ({file.ChangeSets.Count} sets)");
+        smallCompared.Add((r.Mod.Key, [.. file.ChangeSets.SelectMany(c => c.Edits).Select(e => new Statement(r.Mod.Key, e, true))]));
+    }
+    else
+    {
+        file = SmallMods.Build(r, db, options.Game, Other, Hash, out var uses, out var dropped, notes);
+        assetReport.Add((new Source(r.Mod.Key, r.Mod.Title, Path.GetDirectoryName(r.Path)!, r.Mod.File), uses, dropped));
+        var kept = file.ChangeSets.SelectMany(c => c.Edits).Select(EditKeys.Of).ToHashSet(StringComparer.Ordinal);
+        smallCompared.Add((r.Mod.Key, [.. r.Statements.Where(x => !x.Changes || kept.Contains(x.Key))]));
+    }
+    smallFiles.Add(file);
+    Console.WriteLine($"data/{r.Mod.Key}.json: {file.ChangeSets.Count} change sets, {file.ChangeSets.Sum(c => c.Edits.Count)} edits"
+        + $" ({file.ChangeSets.Sum(c => c.Edits.Count(e => e.BuildsOn is not null))} built on another mod's value)");
+    foreach (string note in notes) Console.WriteLine("  note: " + note);
+}
+// Splints (11a): its entries need the Unofficial Patches' set adding the task they name.
+if (splintTask.Length > 0)
+{
+    string upkTaskSet = JsonSerializer.Deserialize<DataFile>(File.ReadAllText(Path.Combine(options.Out, "data", "upk.json")), Formats.Json)!.ChangeSets
+        .Single(c => c.Edits.Any(e => e.Op == EditOps.AddRecord && e.Record == splintTask)).Id;
+    foreach (var set in smallFiles.Single(f => f.Source == "splints").ChangeSets) set.Requires = [upkTaskSet];
+}
+
 // Conflicts over what the data holds: each source's changes that made it into its data file, and its statements that keep a base value.
 string conflictsPath = Path.Combine(options.Out, "conflicts.json");
 var previous = File.Exists(conflictsPath) ? JsonSerializer.Deserialize<ConflictFile>(File.ReadAllText(conflictsPath), Formats.Json) : null;
 var compared = read.Select(r => (r.s.Key, Statements: r.Statements.Where(x => !x.Changes || included[r.s.Key].Contains(x.Key)).ToList())).ToList();
+compared.AddRange(smallCompared);
 var conflicts = Conflicts.Find(compared, previous);
+// The decisions on the conflicts with the small mods (user decisions 2a, 3a, 4c, 10a, 14a, 15a: SmallMods.InternalRules).
+SmallMods.Decide(conflicts);
 File.WriteAllText(conflictsPath, JsonSerializer.Serialize(conflicts, Formats.Json) + "\n");
-File.WriteAllText(Path.Combine(options.Out, "conflicts.md"), Report.Markdown(conflicts, sources, LeftOut.Lines));
+File.WriteAllText(Path.Combine(options.Out, "conflicts.md"), Report.Markdown(conflicts,
+    [.. sources, .. SmallMods.All.Select(m => new Source(m.Key, m.Title, "", m.File))], LeftOut.Lines));
 Console.WriteLine($"conflicts: {conflicts.Conflicts.Count}, identical changes: {conflicts.Identical.Count}, records edited by all: {conflicts.EditedByAll.Count}");
 var before = previous?.Conflicts.Select(c => c.Key).ToHashSet() ?? [];
 foreach (var c in conflicts.Conflicts.Where(c => !before.Contains(c.Key))) Console.WriteLine($"  NEW conflict {c.Key} ({c.RecordName}, {c.Field})");
@@ -103,30 +158,28 @@ return MeitouSource.Complete(ggasCoverage, coverage, db, e => e.Op == EditOps.Ad
     e => e.Op == EditOps.AddRecord && !ggas.Any(x => x.Edit.Target == e.Record || x.Edit.Content?.References.Any(r => r.Target == e.Record) == true)
         ? "No record names this AI package (in GuardsGiveAShit.mod or the base game)." : null);
 }
-// "Fix Portrate" (Workshop title "Portrait Enlargement", by missile): its portrait framing for the playable and NPC races, taken in whole.
-string? portraitPath = installed.GetValueOrDefault("Fix Portrate");
-var portraits = portraitPath is null
-    ? Previous.Sets(previousData, MeitouSource.Key, c => c.Category == MeitouSource.Portraits, "Fix Portrate is not installed", [])
-    : PortraitSets(portraitPath, db);
-
-static List<ChangeSet> PortraitSets(string portraitPath, GameDatabase db) => MeitouSource.WholeMod("Fix Portrate.mod", Statements.Read("Fix Portrate", FcsReader.ReadFile(portraitPath), db), MeitouSource.Portraits,
-    Kinds.Fix, t => t is "Race|portrait distance" or "Race|portrait offset y" or "Race|portrait offset z",
-    (race, edits) => $"{race}: portrait framing ({string.Join(", ", edits.Select(e => $"{e.Field} {RecordValues.Text(e.Expected).Replace("value ", "")} -> {RecordValues.Text(e.New).Replace("value ", "")}"))}). "
-        + "From the Fix Portrate mod (Workshop \"Portrait Enlargement\", by missile): the base game frames these races' portraits too far out or "
-        + "too low, so the face is small or cut off in the character panels; this zooms in and centres the head. Same values as that mod, so "
-        + "with it still enabled the set counts as already present.",
-    "fix-portrate");
-Console.WriteLine($"Fix Portrate: {portraits.Count} races, {portraits.Sum(c => c.Edits.Count)} edits");
-var meitou = MeitouSource.Build(db, assetReport.SelectMany(a => a.Dropped), [.. complete, .. portraits],
-    ggasPath is not null && portraitPath is not null
-        ? $"written by tools/DataGen from GuardsGiveAShit.mod ({Hash(ggasPath)}), Fix Portrate.mod ({Hash(portraitPath)}), the sources' left-out sets "
-            + $"and {string.Join(", ", db.Files)}"
-        : previousData[MeitouSource.Key].GeneratedFrom);
+// 0.2.0: Fix Portrate's character portraits are no longer carried (the user removed them); Crunk's animal portraits stay (decision D5a).
+var meitou = MeitouSource.Build(db, assetReport.SelectMany(a => a.Dropped), [.. complete],
+    $"written by tools/DataGen from {(ggasPath is not null ? $"GuardsGiveAShit.mod ({Hash(ggasPath)})" : "GuardsGiveAShit.mod's sets carried from the earlier data")}, "
+        + $"the sources' left-out sets and {string.Join(", ", db.Files)}");
 files.Add(meitou);
+
+// The small mods' files, and this mod's own longer mercenary contracts (Contracts, from the base game alone), after this mod's own sets.
+var taken = files.SelectMany(f => f.ChangeSets).SelectMany(c => c.Edits).Select(EditKeys.Of).ToHashSet(StringComparer.Ordinal);
+files.AddRange(smallFiles);
+// The earlier sources (the compilations, this mod's own, the small mods), for their fixes on the menus' options.
+var contracts = Contracts.Build(db, [.. files], out var plans);
+foreach (var plan in plans)
+    Console.WriteLine($"contracts: {plan.Label}: {string.Join(", ", plan.Options.OrderBy(o => o.Hours).Select(o => $"{o.Hours} h {o.Price}"))} = {plan.PerDay} a day; "
+        + $"{plan.Step}; adds {string.Join(", ", plan.NewHours.Select(h => $"{h} h {plan.PerDay * h / 24}"))}");
+files.Add(contracts);
 
 // Stage 5: the sets standalone mods make themselves, left out while such a mod is in the load order.
 var standaloneNotes = new List<string>();
 Standalone.Mark(files, new Coverage(files, conflicts, db), install, db, standaloneNotes, previousData);
+if (splintTask.Length > 0 && mods.ContainsKey("Splints")
+    && smallFiles.Single(f => f.Source == "splints").ChangeSets.Any(c => c.ProvidedBy?.Contains("Splints.mod") != true))
+    throw new InvalidOperationException("splints: a set is not marked as provided by Splints.mod: review decision 11a");
 
 // Stage 6: two storage mods taken in whole, each a source of its own (StorageSources), read from the Workshop folder. None may edit what the
 // data above already edits: such an overlap is a conflict to decide first.
@@ -162,9 +215,11 @@ else
     var cubicUses = Assets.Check(cubicStatements.Where(x => x.Changes).Select(x => x.Edit), options.Game, Path.GetDirectoryName(cubicPath)!, db,
         StorageSources.CubicMod);
     cubicSets = StorageSources.Cubic(cubicStatements, cubicUses.Where(u => u.Missing).Select(u => u.Edit.Id).ToHashSet(), out var cubicDropped);
-    assetReport.Add((new Source(StorageSources.CubicKey, StorageSources.CubicName, Path.GetDirectoryName(cubicPath)!, "cubic cubes.mod"),
-        cubicUses, cubicDropped));
+    // D4(a): its icon edit, pointed at this mod's own picture cut from the game's (FoodcubeIcon), in a set of its own after the width's; left
+    // out while Cubic Cubes is loaded (its own picture is the same).
+    cubicSets.Add(StorageSources.CubicIcon(cubicDropped.Single().Edits.Single(), cubicSets.Single()));
 }
+FoodcubeIcon.Write(options.Game, options.Out);
 // Training Dummy (Attack Stat) Tweak: the three melee dummies' skill caps.
 string? dummyPath = installed.GetValueOrDefault(StorageSources.DummyMod);
 var dummySets = dummyPath is null
@@ -176,11 +231,9 @@ var otherTrainers = StorageSources.OtherTrainers(db, dummySets.Select(c => c.Edi
 Console.WriteLine($"{StorageSources.DummyName}: {dummySets.Count} sets; {otherTrainers.Count} sets for the other training buildings");
 dummySets = [.. dummySets, .. otherTrainers];
 string assetMarkdown = AssetReport.Markdown(assetReport, LeftOut.Dropped);
-// Cubic Cubes no longer installed: its files cannot be looked up again, so its section is carried from the report as it stood (like its sets).
-if (cubicPath is null) assetMarkdown += Previous.Section(Path.Combine(options.Out, "left-out-assets.md"), "## " + StorageSources.CubicName);
 File.WriteAllText(Path.Combine(options.Out, "left-out-assets.md"), assetMarkdown);
 
-var taken = files.SelectMany(f => f.ChangeSets).SelectMany(c => c.Edits).Select(EditKeys.Of).ToHashSet(StringComparer.Ordinal);
+SmallMods.CheckAgainst(smallFiles, [.. farmSets, .. doubledSets, .. onForgotten, .. cubicSets, .. dummySets]);
 foreach (var (key, name, file, sets, from) in new[]
 {
     (StorageSources.FarmKey, StorageSources.FarmName, StorageSources.FarmName + ".mod", farmSets,
@@ -204,8 +257,7 @@ foreach (var (key, name, file, sets, from) in new[]
         SourceName = name,
         SourceFile = file,
         GeneratedFrom = from is null ? previousData[key].GeneratedFrom : $"{from} diffed against {string.Join(", ", db.Files)} by tools/DataGen",
-        LeftOut = key == StorageSources.CubicKey
-            ? cubicPath is null ? previousData[key].LeftOut : [$"{key}: its icon edit on the Foodcube, which points at a picture only its own folder holds (left-out-assets.md)."]
+        LeftOut = key == StorageSources.CubicKey ? []
             : key != StorageSources.DoubledKey ? []
             : doubledPath is null ? previousData[key].LeftOut
             : [$"{key}: {noOps} removals of use-node instances the base game does not have (they change nothing)."],

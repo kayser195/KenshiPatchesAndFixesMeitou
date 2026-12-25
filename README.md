@@ -10,26 +10,67 @@ To make a working mod, generate the data from the original mods as described in 
 
 ## What it merges
 
-Fixes and tweaks from three large compilations, plus a few small mods taken in whole, and a few fixes of its own:
+Fixes and tweaks from three large compilations, plus small mods taken in whole, and a few fixes of its own:
 
 | Mod | Author | Workshop |
 |---|---|---|
 | Unofficial Patches for Kenshi | GE0DZ (and the many authors it credits) | [2714086775](https://steamcommunity.com/sharedfiles/filedetails/?id=2714086775) |
 | Shidan's Tweaks & Fixes | Shidan | [913241774](https://steamcommunity.com/sharedfiles/filedetails/?id=913241774) |
-| Crunk Tweak Compilation | crunk aint dead | [3303090579](https://steamcommunity.com/sharedfiles/filedetails/?id=3303090579) |
-| Fix Portrate ("Portrait Enlargement") | missile | [2663603800](https://steamcommunity.com/sharedfiles/filedetails/?id=2663603800) |
+| Crunk Tweak Compilation (with missile's Fix Portrate (Animals): the animal portraits) | crunk aint dead | [3303090579](https://steamcommunity.com/sharedfiles/filedetails/?id=3303090579) |
 | Fixed Farm Storage | Swifvente | [3089486645](https://steamcommunity.com/sharedfiles/filedetails/?id=3089486645) |
 | Storage Amount Doubled | Ever | [1602889027](https://steamcommunity.com/sharedfiles/filedetails/?id=1602889027) |
 | Cubic Cubes ("Foodcubes³") | Nernbutt | [1660366171](https://steamcommunity.com/sharedfiles/filedetails/?id=1660366171) |
 | Training Dummy (Attack Stat) Tweak | Kotegiri | [807715809](https://steamcommunity.com/sharedfiles/filedetails/?id=807715809) |
 | Guards Give a Shit (AI Enhancement Mod), `GuardsGiveAShit.mod` | Kindrad | read from your install when present |
 
+Since 0.2.0, 29 more small mods, merged whole, each one data file (`data/<key>.json`) and one row under "Small mods", in the order they
+load (their conflicts with the rest of the data, and with other mods you may have, are decided in `tools/DataGen/SmallMods.cs`):
+
+| Mod | Author | Workshop | Kind |
+|---|---|---|---|
+| General Balance Fixes | FG | [1630352599](https://steamcommunity.com/sharedfiles/filedetails/?id=1630352599) | balance |
+| Weak Enemies' Squads | ( \* ) | [1607917594](https://steamcommunity.com/sharedfiles/filedetails/?id=1607917594) | balance |
+| Viable Hive Soldiers | fettzwerg | [1529918442](https://steamcommunity.com/sharedfiles/filedetails/?id=1529918442) | balance |
+| Vanilla Armor Colors | SCARaw | [3124062540](https://steamcommunity.com/sharedfiles/filedetails/?id=3124062540) | quality of life |
+| Military Crossbowmen | BLKCandy | [1576572699](https://steamcommunity.com/sharedfiles/filedetails/?id=1576572699) | balance |
+| Forgiving Toughness | (not named in its file) | [3193815751](https://steamcommunity.com/sharedfiles/filedetails/?id=3193815751) | balance |
+| Trade While Disguised | crunk aint dead | [3632920670](https://steamcommunity.com/sharedfiles/filedetails/?id=3632920670) | quality of life |
+| Stronger Unique Recruits | Garmagic | [3443328075](https://steamcommunity.com/sharedfiles/filedetails/?id=3443328075) | balance |
+| 2x Gate Strength | Copper | [1709397606](https://steamcommunity.com/sharedfiles/filedetails/?id=1709397606) | balance |
+| NPCs actually use their Splint Kits | FrankieWuzHere | [2914423253](https://steamcommunity.com/sharedfiles/filedetails/?id=2914423253) | fix |
+| Copper prices 50% lower | MandalfTheGreen | [3387620331](https://steamcommunity.com/sharedfiles/filedetails/?id=3387620331) | balance |
+| Sensible Slavers | Don Fuego | [3033388232](https://steamcommunity.com/sharedfiles/filedetails/?id=3033388232) | balance |
+| Prisoner Cages Now! | NinjaBeest | [2761238090](https://steamcommunity.com/sharedfiles/filedetails/?id=2761238090) | quality of life |
+| Plate Jackets are Equal | SCARaw | [3126362105](https://steamcommunity.com/sharedfiles/filedetails/?id=3126362105) | balance |
+| More Skeletons | ShieldSnail | [2915784847](https://steamcommunity.com/sharedfiles/filedetails/?id=2915784847) | balance |
+| Complex AI - Anti-Sneak | crunk aint dead | [3466377079](https://steamcommunity.com/sharedfiles/filedetails/?id=3466377079) | balance |
+| Complex AI - Anti-Assassinate | crunk aint dead | [3467763726](https://steamcommunity.com/sharedfiles/filedetails/?id=3467763726) | fix |
+| Hard labor uses strength | lucidmadness | [1450242948](https://steamcommunity.com/sharedfiles/filedetails/?id=1450242948) | balance |
+| Crossbows are now FUN | Shahryar Saqib | [1354878627](https://steamcommunity.com/sharedfiles/filedetails/?id=1354878627) | balance |
+| Drinkable Water | Freeasabird | [1707613827](https://steamcommunity.com/sharedfiles/filedetails/?id=1707613827) | quality of life |
+| shoes become useful | liu | [2717497633](https://steamcommunity.com/sharedfiles/filedetails/?id=2717497633) | balance |
+| Enhanced Shopping Economy | Travbro | [1581929438](https://steamcommunity.com/sharedfiles/filedetails/?id=1581929438) | balance |
+| NPC Purchasing Power | Gravenwitch | [3317646548](https://steamcommunity.com/sharedfiles/filedetails/?id=3317646548) | balance |
+| Economy and Food Rebalance with More Regional Pricing | Cian | [3342955812](https://steamcommunity.com/sharedfiles/filedetails/?id=3342955812) | balance |
+| Shops have more items (Lite) | Dryhand | [2207663571](https://steamcommunity.com/sharedfiles/filedetails/?id=2207663571) | balance |
+| Pocket Change 3.0 | Huerta | [2773013218](https://steamcommunity.com/sharedfiles/filedetails/?id=2773013218) | balance |
+| NPCs Have Skeleton Repair Kits | clione | [1785085767](https://steamcommunity.com/sharedfiles/filedetails/?id=1785085767) | balance |
+| Let's Talk | BLKCandy | [1575316590](https://steamcommunity.com/sharedfiles/filedetails/?id=1575316590) | quality of life |
+| Profitable Slavery | Semmy | [1621026948](https://steamcommunity.com/sharedfiles/filedetails/?id=1621026948) | balance |
+
+Not merged: More Mercenary Contract Options, Fixing Clipping Issues and Minor Mesh Fixes (keep them as separate mods if you use them).
+General Balance Fixes' rain particle scripts are not shipped; Fix Portrate's character portraits are no longer carried (0.2.0).
+Shidan's race group "Dead Hive" is no longer included (0.2.1): it listed the three Deadhive races (Prince, Soldier, Worker), which mods that make them playable (such as RecruitPrisoners) already put under Hive, so character creation offered them twice; and because the game counts a race as belonging to the last group that lists it, the Deadhive races counted as "Dead Hive" instead of "Hive" (which decides the dialogue lines that reach them and the food they eat). Shidan's other edits of the Deadhive races are kept.
+
 All the fixes and tweaks are their authors' work. Permission to share their changes has **not** been asked yet: see
-[`licenses/README.md`](licenses/README.md).
+[`licenses/README.md`](licenses/README.md) and [`licenses/CREDITS.md`](licenses/CREDITS.md).
 
 This mod's own additions: the fixes the compilations left unfinished (a few text fixes and the parts of a mod one source took in that its
-file lacks), conflict decisions where the sources disagree, the same skill-cap tiers for every training building, and six race rules
-worked out on the loaded data (hive dialogue filters).
+file lacks), conflict decisions where the sources disagree, the same skill-cap tiers for every training building, six race rules
+worked out on the loaded data (hive dialogue filters), and (0.2.0) **longer mercenary contracts**: every hire menu continues its own
+steps up to 16 days at the base game's own price per day (bodyguards 4, 8 and 16 days at 2,000 cats a day; outpost guards 10 to 16 days
+at 1,000 or 1,500), written from the base game's data alone (`tools/DataGen/Contracts.cs`). The Foodcube's 2x2 picture
+(`icons/Foodcube_2x2.png`) is cut at generation time from the game's own `Foodcube.png`.
 
 ## How it works
 
@@ -67,7 +108,7 @@ the log. Its state survives restarts.
 
 ## Generating the data
 
-1. **Get the original mods.** Subscribe to them on the Workshop. DataGen reads the small mods from Steam's Workshop folder
+1. **Get the original mods.** Subscribe to them on the Workshop. DataGen reads the small mods (the 29 of 0.2.0 included) from Steam's Workshop folder
    (`steamapps/workshop/content/233860/<id>/`, found from the Kenshi path), and the three compilations from folders next to this project
    (`../Unofficial Patches for Kenshi/`, `../Shidan's Tweaks & Fixes/`, `../CrunkTweakCompilation/`: copy their Workshop folders there,
    or pass `--sources <folder>`).
@@ -76,7 +117,8 @@ the log. Its state survives restarts.
    cd tools/DataGen && ~/.dotnet/dotnet run -c Release -- --game /path/to/Kenshi --out ../..
    ```
    It diffs each original against the base game and writes `data/*.json`, `conflicts.json`, `conflicts.md` and `left-out-assets.md`.
-   Edits that need files only the original's folder holds (icons, meshes) are left out, as a code mod ships no such files. A new
+   Edits that need files only the original's folder holds (icons, meshes) are left out, as a code mod ships no such files; the one
+   picture it ships, the Foodcube's, is cut from the game's own (`icons/`). A new
    disagreement between the sources is printed as `NEW conflict`: decide it in `conflicts.json` (the decision is kept on later runs).
    DataGen stops, before writing anything, if a mod it needs is missing and has never been generated.
 3. **Check (optional):** Data lint reports problems in the base game or a load order:
@@ -92,6 +134,9 @@ the log. Its state survives restarts.
 ~/.dotnet/dotnet build -c Release
 cd tests/EngineTests && ~/.dotnet/dotnet build -c Release && KENSHI_PATH=/path/to/Kenshi ~/.dotnet/dotnet bin/Release/net11.0/EngineTests.dll
 ```
+
+`KPAF_SOURCES=<folder>` points the tests at the three compilations' folders when they are not next to this project (as DataGen's
+`--sources`); `-p:MeitouGameDir=<release folder>` builds and runs the tests on another installed MeitouClient release.
 
 The tests run the engine on the base game and on the original mods read from your install at run time. A scenario whose mod is not
 installed is skipped, not failed; without generated data most scenarios have nothing to check. Install by copying
@@ -109,8 +154,8 @@ of the Workshop copy of item 3858034539, and the build stops if the project's `.
 |---|---|
 | `_KenshiPatchesAndFixesMeitou.info` | `<id>3858034539</id>`, `<mod>KenshiPatchesAndFixesMeitou</mod>`, title and tag |
 | `_KenshiPatchesAndFixesMeitou.img` | the Workshop picture |
-| `KenshiPatchesAndFixesMeitou.mod` | FCS type 17, 0 records, author, Workshop description and the version (header, now 2) |
-| `KenshiPatchesAndFixesMeitou.dll`, `meitou.json`, `data/`, `conflicts.json`, `licenses/` | the mod itself |
+| `KenshiPatchesAndFixesMeitou.mod` | FCS type 17, 0 records, author, Workshop description (at most 7,700 bytes: the build checks it) and the version (header, now 3) |
+| `KenshiPatchesAndFixesMeitou.dll`, `meitou.json`, `data/`, `conflicts.json`, `icons/`, `licenses/` | the mod itself |
 
 The folder, the `.mod`, the `.info`'s `<mod>` and the `_<name>.info` / `_<name>.img` names must all be `KenshiPatchesAndFixesMeitou`.
 
@@ -144,10 +189,21 @@ src/                 the mod: Engine (load, check, apply, log), Model (data form
 tools/DataGen/       generates data/*.json and conflicts.json from the original mods
 tools/DataLint/      reports problems in the base game, a load order, the race rules and the integration of other mods
 tests/EngineTests/   console test runner (no framework): engine, settings page, helper and race rule scenarios
-licenses/README.md   whose work the data is, and the permissions needed
+licenses/README.md   whose work the data is, and the permissions needed; licenses/CREDITS.md: every author, link and permission status
 data/, conflicts.*,  generated; not in this repository
-left-out-assets.md, reports/
+left-out-assets.md, reports/, icons/
 ```
+
+## Changes
+
+- **0.2.1:** Shidan's race group "Dead Hive" is left out (`tools/DataGen/LeftOut.cs`, `LeftOut.DeadHiveGroup`): with a mod that makes the
+  Deadhive races playable they showed twice in character creation and counted as "Dead Hive" instead of Hive. Nothing else changed; no
+  setting key or default changed. `.mod` header version 4.
+- **0.2.0:** 29 small mods merged whole, each with its own row under "Small mods"; this mod's own longer mercenary contracts (up to 16 days,
+  at the base game's price per day); the Foodcube's 2x2 picture cut from the game's own; Fix Portrate's character portraits removed; a record
+  removal no longer deletes a record another mod changed. `.mod` header version 3.
+- **0.1.0:** first release: the Unofficial Patches for Kenshi, Shidan's Tweaks & Fixes and the Crunk Tweak Compilation, with a few small mods carried in full (storage,
+  Foodcube, training dummy and guard mods).
 
 ## Licence
 

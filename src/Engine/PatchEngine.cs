@@ -190,6 +190,9 @@ public sealed class PatchEngine(ModDataContext context, PatchSettings settings, 
                 return (Outcome.Changed, $"record {edit.Record} ({edit.RecordName}) is not loaded (removed by another mod?).");
 
             var current = _current.Of(edit);
+            if (edit.Op == EditOps.RemoveRecord && current.State == States.Present && _current.ChangedByMod(edit.Record) is { } mod)
+                return (Outcome.Changed, $"record {edit.Record} ({edit.RecordName}) holds changes from {mod}, which removing it would undo.");
+
             if (edit.Op == EditOps.AddRecord && current.State == States.Present)
                 return (Outcome.Exists, $"record {edit.Record} ({edit.RecordName}) already exists (is the original mod loaded?).");
 

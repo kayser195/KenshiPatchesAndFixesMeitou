@@ -23,8 +23,6 @@ static class MeitouSource
 
     public const string Text = "Text";
 
-    public const string Portraits = "Portraits (characters)";
-
     /// <summary>
     /// The sets of a standalone mod taken in whole: every changing statement of <paramref name="statements"/> (the mod's .mod diffed against the
     /// base game), one set per record as the sources' sets are grouped, under <paramref name="category"/>, for this mod's own source.

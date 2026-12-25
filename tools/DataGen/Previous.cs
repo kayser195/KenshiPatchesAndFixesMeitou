@@ -5,7 +5,7 @@ namespace DataGen;
 
 /// <summary>
 /// The data files as they stood before this run (<c>data/*.json</c> of the mod folder), for the parts a mod no longer installed made: the sets
-/// taken from GuardsGiveAShit.mod and Fix Portrate.mod, and the marks and splits of a standalone mod (<see cref="Standalone"/>). Those mods'
+/// taken from GuardsGiveAShit.mod (and, until 0.2.0, Fix Portrate.mod), the small mods taken in whole (<see cref="SmallMods"/>), and the marks and splits of a standalone mod (<see cref="Standalone"/>). Those mods'
 /// changes are fixed once made, so a mod removed after it was taken in (it is on the removable list) keeps its sets as they were generated,
 /// rather than stopping generation. Each use is printed.
 /// </summary>

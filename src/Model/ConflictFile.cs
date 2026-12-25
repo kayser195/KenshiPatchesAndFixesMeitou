@@ -88,6 +88,13 @@ public sealed class Conflict
     /// skipped, as when undecided, without the log line calling it undecided.
     /// </summary>
     public string Decision { get; set; } = "";
+
+    /// <summary>
+    /// Why the decision was made (the user's decision number from the design report), written by <c>tools/DataGen</c> with the decision; null
+    /// when none was recorded. Not read by the engine.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? DecisionNote { get; set; }
 }
 
 /// <summary>

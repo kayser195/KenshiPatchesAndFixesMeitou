@@ -1,6 +1,7 @@
 # Licences and permissions
 
-This folder holds no files from the original mods, and none of their files are shipped with this mod.
+This folder holds no files from the original mods, and none of their files are shipped with this mod. The one picture this mod ships,
+`icons/Foodcube_2x2.png`, is cut at generation time from the base game's own `data/items/icons/Foodcube.png`.
 
 The edit data in `data/` is generated from the original mods below (`tools/DataGen` diffs each one against the base game). The changes in
 it are their authors' work, and none of these mods publishes a licence, so **written permission from each author is needed before the
@@ -11,14 +12,17 @@ permission (or the mod's licence) here as a text file once given, as MeitouPathf
 |---|---|---|---|
 | Unofficial Patches for Kenshi (credits many contributing authors in its `Credits.txt`, and bundles their mods) | GE0DZ | [2714086775](https://steamcommunity.com/sharedfiles/filedetails/?id=2714086775) | not yet asked |
 | Shidan's Tweaks & Fixes (bundles records from other mods) | Shidan | [913241774](https://steamcommunity.com/sharedfiles/filedetails/?id=913241774) | not yet asked |
-| Crunk Tweak Compilation (bundles other mods) | crunk aint dead | [3303090579](https://steamcommunity.com/sharedfiles/filedetails/?id=3303090579) | not yet asked |
-| Fix Portrate (Workshop title "Portrait Enlargement") | missile | [2663603800](https://steamcommunity.com/sharedfiles/filedetails/?id=2663603800) | not yet asked |
+| Crunk Tweak Compilation (bundles other mods, among them missile's Fix Portrate (Animals): the animal portraits) | crunk aint dead | [3303090579](https://steamcommunity.com/sharedfiles/filedetails/?id=3303090579) | not yet asked |
 | Guards Give a Shit (AI Enhancement Mod), `GuardsGiveAShit.mod` | Kindrad | (read from the install) | not yet asked |
 | Fixed Farm Storage | Swifvente | [3089486645](https://steamcommunity.com/sharedfiles/filedetails/?id=3089486645) | not yet asked |
 | Storage Amount Doubled | Ever | [1602889027](https://steamcommunity.com/sharedfiles/filedetails/?id=1602889027) | not yet asked |
-| Cubic Cubes (Workshop title "Foodcubes³"); its picture is not shipped | Nernbutt | [1660366171](https://steamcommunity.com/sharedfiles/filedetails/?id=1660366171) | not yet asked |
+| Cubic Cubes (Workshop title "Foodcubes³"); its picture is not shipped (this mod cuts its own from the game's `Foodcube.png`) | Nernbutt | [1660366171](https://steamcommunity.com/sharedfiles/filedetails/?id=1660366171) | not yet asked |
 | Training Dummy (Attack Stat) Tweak: the idea and the records (the values used are this mod's own) | Kotegiri | [807715809](https://steamcommunity.com/sharedfiles/filedetails/?id=807715809) | not yet asked |
 
-Ask about the mods each compilation bundles as well.
+| The 29 small mods merged whole in 0.2.0 (General Balance Fixes … Profitable Slavery), each listed with its author, Workshop link, credit lines and the permission its file states | see [`CREDITS.md`](CREDITS.md) | | not yet asked (all 29) |
+
+Ask about the mods each compilation bundles as well. More Mercenary Contract Options, Fixing Clipping Issues and Minor Mesh Fixes are not
+merged (see `CREDITS.md`); the longer mercenary contracts are this mod's own work, from the base game's data alone. Since 0.2.1, Shidan's
+race group "Dead Hive" is not included: it duplicated the Deadhive races' place under Hive and made the game count them as "Dead Hive".
 
 This mod's own code (everything in the source repository) is licensed under the MIT licence; that licence does not cover the data above.

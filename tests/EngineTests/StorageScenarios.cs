@@ -26,7 +26,7 @@ static class StorageScenarios
     [
         ("Fixed Farm Storage: the 6 farms' values match the standalone mod exactly", FarmMatches),
         ("Storage Amount Doubled: the 64 values match the standalone mod exactly", DoubledMatches),
-        ("Cubic Cubes: the Foodcube's width matches the mod; its icon is left out", CubicMatches),
+        ("Cubic Cubes: the Foodcube's width matches the mod; its icon is this mod's own 2x2 picture (D4a)", CubicMatches),
         ("the real storage and Foodcube mods loaded: every set already present", RealModsLoaded),
         ("another mod changing one field skips only that set", OtherModSkipsOne),
         ("the 4 Forgotten Buildings stores: doubled without it, on top of it, skipped for a third value", OnForgottenBuildings),
@@ -100,17 +100,25 @@ static class StorageScenarios
     {
         var file = File("cubic cubes");
         var run = Harness.Run(Harness.BaseGame());
-        var set = Of(run, Cubic).Single();
+        var sets = Of(run, Cubic).ToList();
+        var set = sets.Single(s => s.Edits[0].Field == "inventory footprint width");
+        var icon = sets.Single(s => s != set);
         var cube = run.Data.Find(Foodcube)!;
         var record = file.Records.Single();
-        t.That(set.Kind == Kinds.Balance && set.Category == "Foodcube size" && run.Summary.Outcomes[set.Id] == Outcome.Applied,
-            "one balance set under Foodcube size, applied on the base game");
+        t.That(sets.Count == 2 && sets.All(s => s.Kind == Kinds.Balance && s.Category == "Foodcube size" && run.Summary.Outcomes[s.Id] == Outcome.Applied),
+            "two balance sets under Foodcube size (the width and the icon), applied on the base game");
         int width = record.Ints["inventory footprint width"];
         t.That(cube.GetInt("inventory footprint width") == width && width < Harness.BaseGame().Find(Foodcube)!.GetInt("inventory footprint width"),
             "the Foodcube takes the narrower width the mod's file sets");
-        t.That(record.Filenames.ContainsKey("icon") && cube.GetString("icon").Length == 0 && cube.Filenames["icon"] == @".\data\items\icons\Foodcube.png",
-            $"its icon edit is left out: the base game's picture stays ({cube.Filenames["icon"]})");
-        t.That(set.Edits.Count == 1 && set.Edits[0].Field == "inventory footprint width", "the set holds the width alone");
+        const string Mine = @".\mods\KenshiPatchesAndFixesMeitou\icons\Foodcube_2x2.png";
+        t.That(record.Filenames.ContainsKey("icon") && record.Filenames["icon"] != Mine && cube.Filenames["icon"] == Mine,
+            $"the icon points at this mod's own picture ({cube.Filenames["icon"]}), not Cubic Cubes' ({record.Filenames["icon"]})");
+        t.That(set.Edits.Count == 1 && icon.Edits.Count == 1 && icon.Edits[0].Field == "icon" && icon.Requires!.SequenceEqual([set.Id])
+            && icon.ProvidedBy!.SequenceEqual(["cubic cubes.mod"]), "the icon set needs the width set and is left out while Cubic Cubes is loaded");
+        string png = Path.Combine(Harness.ModFolder, "icons", "Foodcube_2x2.png");
+        byte[] head = System.IO.File.Exists(png) ? System.IO.File.ReadAllBytes(png)[..24] : [];
+        t.That(head.Length == 24 && System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(head.AsSpan(16)) == 50
+            && System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(head.AsSpan(20)) == 50, "the mod folder holds icons/Foodcube_2x2.png, 50x50");
     }
 
     static void RealModsLoaded(Checks t)
@@ -119,7 +127,9 @@ static class StorageScenarios
         foreach (var source in new[] { Farm, Doubled, Cubic })
         {
             var sets = Of(run, source).Where(s => !Extra(s)).ToList();
-            var other = sets.Where(s => run.Summary.Outcomes[s.Id] != Outcome.AlreadyPresent).Select(s => $"{s.Id} {run.Summary.Outcomes[s.Id]}").ToList();
+            // The Foodcube icon set (D4a) is left out as provided while Cubic Cubes is loaded (that mod shows its own copy of the picture).
+            var other = sets.Where(s => run.Summary.Outcomes[s.Id] != (s.ProvidedBy is null ? Outcome.AlreadyPresent : Outcome.Provided))
+                .Select(s => $"{s.Id} {run.Summary.Outcomes[s.Id]}").ToList();
             t.That(sets.Count > 0 && other.Count == 0, $"{source}: its {sets.Count} sets are already present", string.Join(", ", other.Take(5)));
         }
         var extras = Of(run, Doubled).Where(Extra).ToList();
@@ -145,9 +155,12 @@ static class StorageScenarios
         t.That(run.Summary.Outcomes[store.Id] == Outcome.Changed && run.Data.Find(store.Edits[0].Record)!.GetFloat(Mult) == 7f,
             $"{store.Edits[0].RecordName}: another mod's 7 stays, the set is skipped");
         t.That(Of(run, Doubled).Where(s => s.Id != store.Id).All(s => run.Summary.Outcomes[s.Id] == Outcome.Applied), "the other 67 stores apply");
-        var cube = Of(run, Cubic).Single();
+        var cube = Of(run, Cubic).Single(s => s.Edits[0].Field == "inventory footprint width");
+        var cubeIcon = Of(run, Cubic).Single(s => s != cube);
         t.That(run.Summary.Outcomes[cube.Id] == Outcome.Changed && run.Data.Find(Foodcube)!.GetInt("inventory footprint width") == 1,
             "Foodcube: another mod's width 1 stays");
+        t.That(run.Summary.Outcomes[cubeIcon.Id] == Outcome.NeedsSet && run.Data.Find(Foodcube)!.Filenames["icon"] == @".\data\items\icons\Foodcube.png",
+            "its 2x2 icon is not set on a cube that is not 2x2 (the set it needs was skipped)");
         t.That(new[] { wheat.Id, store.Id, cube.Id }.All(id => run.Log.Any(l => l.StartsWith($"skipped {id}", StringComparison.Ordinal))), "each skip is logged");
         t.That(run.Problem is null, "the merge check accepts the rest");
     }
@@ -230,7 +243,7 @@ static class StorageScenarios
         }
 
         var helper = new Bisect(files).Headings(new PatchSettings());
-        foreach (var (key, count) in new[] { (nameof(PatchSettings.FarmStorageSizes), 6), (nameof(PatchSettings.StorageAmountDoubled), 68), (nameof(PatchSettings.FoodcubeSize), 1) })
+        foreach (var (key, count) in new[] { (nameof(PatchSettings.FarmStorageSizes), 6), (nameof(PatchSettings.StorageAmountDoubled), 68), (nameof(PatchSettings.FoodcubeSize), 2) })
             t.That(helper.Find(h => h.Key == key) is { } h && h.Sets.Count == count, $"the troubleshooting helper lists {key} ({count} sets)");
 
         string[] loaded = ["gamedata.base", "Fixed Farm Storage.mod", "Storage Amount Doubled.mod", "cubic cubes.mod"];

@@ -5,6 +5,7 @@ using KenshiPatchesAndFixesMeitou.Troubleshoot;
 using Meitou.Content;
 using Meitou.Data;
 using Meitou.Data.Fcs;
+using Meitou.Modding;
 
 namespace EngineTests;
 
@@ -36,77 +37,86 @@ static class MeitouScenarios
         ("requires: a later source may need an earlier one's set, not the other way", CrossSourceRequires),
         ("Shidan's copies of UPK records are left out", ShidanCopies),
         ("two runs with GuardsGiveAShit loaded give the same changes", RepeatableWithStandalone),
-        ("Fix Portrate: the 34 edits match the standalone mod exactly", PortraitsMatch),
-        ("Fix Portrate loaded: already present; another mod's portrait value wins", PortraitsWithOthers),
+        ("0.2.0: Fix Portrate's character portraits removed; Crunk's 20 animal portrait sets stay", PortraitsRemoved),
+        ("0.2.1: Shidan's 'Dead Hive' race group left out; the Deadhive races count as Hive with RecruitPrisoners", DeadHiveLeftOut),
     ];
 
-    const string Portraits = "Portraits (characters)";
+    /// <summary>
+    /// Shidan's race group "Dead Hive" (<c>5008408-Shidan's Tweaks &amp; Fixes.mod</c>).
+    /// </summary>
+    const string DeadHiveGroup = "5008408-Shidan's Tweaks & Fixes.mod";
 
     /// <summary>
-    /// The base game with the real Fix Portrate mod merged, as the game loads it.
+    /// The three Deadhive races: Prince, Soldier, Worker.
     /// </summary>
-    static GameDatabase WithFixPortrate()
-    {
-        var db = Harness.BaseGame();
-        LoadStandalone(db, "Fix Portrate");
-        return db;
-    }
+    static readonly string[] Deadhive = ["18915-small_changes_otto.mod", "42031-rebirth.mod", "42027-rebirth.mod"];
 
-    static void PortraitsMatch(Checks t)
+    /// <summary>
+    /// 0.2.1 (the user's decision, no setting): Shidan's race group "Dead Hive", which listed the three Deadhive races, is left out of the data
+    /// (tools/DataGen LeftOut.DeadHiveGroup). With a mod that puts them under Hive (RecruitPrisoners), they showed twice in character creation and,
+    /// the group being the last to list them, counted as "Dead Hive"; now they count as Hive, as on the base game with that mod. Shidan's other
+    /// edits of the Deadhive races stay.
+    /// </summary>
+    static void DeadHiveLeftOut(Checks t)
     {
         var run = Harness.Run(Harness.BaseGame());
-        var reference = WithFixPortrate();
-        var file = FcsReader.ReadFile(LoadOrder.FindMods(GameInstall.Locate()!)["Fix Portrate"]);
-        var sets = Own(run).Where(s => s.Category == Portraits).ToList();
-        t.That(sets.Count == 23 && sets.Sum(s => s.Edits.Count) == 34 && sets.All(s => s.Kind == Kinds.Fix)
-            && sets.SelectMany(s => s.Edits).Count(e => e.Field == "portrait distance") == 23
-            && sets.SelectMany(s => s.Edits).Count(e => e.Field == "portrait offset y") == 11
-            && !sets.SelectMany(s => s.Edits).Any(e => e.Field == "portrait offset z"),
-            $"{sets.Count} sets (one per race), {sets.Sum(s => s.Edits.Count)} edits: 23 distance, 11 offset y, no offset z; all fixes");
-        t.That(sets.All(s => run.Summary.Outcomes[s.Id] == Outcome.Applied), "all 23 apply on the base game");
-
-        var wrong = new List<string>();
-        int compared = 0;
-        foreach (var record in file.Records)
-        {
-            foreach (var (field, value) in record.Floats)
-            {
-                compared++;
-                float mine = run.Data.Find(record.StringId)!.GetFloat(field);
-                float theirs = reference.Find(record.StringId)!.GetFloat(field);
-                if (mine != value || theirs != value) wrong.Add($"{record.Name} {field}: ours {mine}, the mod's {value}, merged with the mod {theirs}");
-            }
-            if (record.Ints.Count + record.Bools.Count + record.Strings.Count + record.References.Count > 0) wrong.Add($"{record.Name}: more than floats");
-        }
-        t.That(compared == 34, $"the mod's file sets 34 values ({compared})");
-        t.None(wrong, "with the base game and no other mod, every value equals the one the standalone mod sets");
-
-        var races = run.Data.Records.Values.Where(r => r.Type.ToString() == "Race").ToList();
-        var differ = races.Where(r => reference.Find(r.StringId) is { } m
-            && (r.GetFloat("portrait distance") != m.GetFloat("portrait distance") || r.GetFloat("portrait offset y") != m.GetFloat("portrait offset y")
-                || r.GetFloat("portrait offset z") != m.GetFloat("portrait offset z"))
-            && file.Records.Any(f => f.StringId == r.StringId)).Select(r => r.Name).ToList();
-        t.None(differ, "no race the mod edits frames its portrait differently from the mod");
-    }
-
-    static void PortraitsWithOthers(Checks t)
-    {
-        var run = Harness.Run(WithFixPortrate());
-        var sets = Own(run).Where(s => s.Category == Portraits).ToList();
-        var notPresent = sets.Where(s => run.Summary.Outcomes[s.Id] != Outcome.AlreadyPresent).Select(s => $"{s.Id} {run.Summary.Outcomes[s.Id]}").ToList();
-        t.That(notPresent.Count == 0 && run.Problem is null, "Fix Portrate loaded: all 23 sets are already present", string.Join(", ", notPresent.Take(5)));
-        t.That(run.First.All(r => !sets.Any(s => s.Edits[0].Record == r.StringId && r.Floats.Keys.Any(k => k.StartsWith("portrait", StringComparison.Ordinal)))),
-            "nothing is queued for those portraits");
+        var all = run.Files.Sources.SelectMany(f => f.ChangeSets).ToList();
+        t.That(!all.SelectMany(s => s.Edits).Any(e => e.Record == DeadHiveGroup || e.Target == DeadHiveGroup
+                || (e.Content?.References.Any(r => r.Target == DeadHiveGroup) ?? false)),
+            "no edit of any data file adds, changes or names the Dead Hive race group");
+        var shidan = run.Files.Sources.Single(f => f.Source == "shidan");
+        t.That(shidan.LeftOut.Count(l => l.Contains("race group 'Dead Hive'", StringComparison.Ordinal)) == 1,
+            "Shidan's data file says the Dead Hive race group is left out, and why");
+        t.That(run.Data.Find(DeadHiveGroup) is null && run.Data.OfType(FcsRecordType.RaceGroup).Count() == Harness.BaseGame().OfType(FcsRecordType.RaceGroup).Count(),
+            "on the base game no race group is added");
+        t.That(Deadhive.All(r => Meitou.Data.Gameplay.Bodies.RaceGroups.Of(run.Data, r) == ""),
+            "on the base game the Deadhive races are in no race group, as the base game has them");
+        var kept = shidan.ChangeSets.Where(s => s.Edits.Any(e => Deadhive.Contains(e.Record))).ToList();
+        t.That(kept.Count > 0 && kept.All(s => run.Summary.Outcomes[s.Id] == Outcome.Applied),
+            $"Shidan's other edits of the Deadhive races stay and apply ({kept.Count} sets)");
+        t.That(shidan.ChangeSets.Count(s => s.Category == "Characters") == 314, $"Shidan's Characters heading holds 314 sets ({shidan.ChangeSets.Count(s => s.Category == "Characters")})");
 
         var db = Harness.BaseGame();
-        Harness.OtherMod(db, Scenarios.Change(db, "17-gamedata.quack", r => r.Floats["portrait distance"] = 7.5f));
-        var other = Harness.Run(db);
-        var greenlander = Own(other).Single(s => s.Category == Portraits && s.Edits[0].Record == "17-gamedata.quack");
-        t.That(other.Summary.Outcomes[greenlander.Id] == Outcome.Changed && other.Data.Find("17-gamedata.quack")!.GetFloat("portrait distance") == 7.5f
-            && other.Log.Any(l => l.StartsWith($"skipped {greenlander.Id}", StringComparison.Ordinal)),
-            "another mod's Greenlander portrait distance (7.5) wins: that set is skipped and logged");
-        t.That(Own(other).Where(s => s.Category == Portraits && s != greenlander).All(s => other.Summary.Outcomes[s.Id] == Outcome.Applied),
-            "the other 22 races still apply");
+        LoadStandalone(db, "RecruitPrisoners");
+        var with = Harness.Run(db);
+        const string Hive = "42901-rebirth.mod";
+        t.That(Deadhive.All(r => Meitou.Data.Gameplay.Bodies.RaceGroups.Of(with.Data, r) == Hive),
+            "with RecruitPrisoners, the game counts the three Deadhive races as Hive", string.Join(", ", Deadhive.Select(r => Meitou.Data.Gameplay.Bodies.RaceGroups.Of(with.Data, r))));
+        var editor = Meitou.Data.Characters.PlayableRaces.Of(with.Data);
+        t.That(!editor.Any(g => g.Group.Name == "Dead Hive") && editor.Single(g => g.Group.StringId == Hive).Races.Count(r => Deadhive.Contains(r.StringId)) == 3
+            && editor.Count(g => g.Races.Any(r => Deadhive.Contains(r.StringId))) == 1,
+            "character creation offers the Deadhive races once, under Hive, and no Dead Hive race",
+            string.Join("; ", editor.Select(g => $"{g.Group.Name}: {string.Join(", ", g.Races.Select(r => r.Name))}")));
+    }
+
+    /// <summary>
+    /// 0.2.0 (decision D5a): the 23 character portrait sets, their heading toggle and settings row are gone; the race portraits keep the base
+    /// game's framing. Crunk's 20 animal portrait sets (from Fix Portrate (Animals)) stay under Crunk's Animals heading, whose hint names them.
+    /// </summary>
+    static void PortraitsRemoved(Checks t)
+    {
+        var run = Harness.Run(Harness.BaseGame());
+        var all = run.Files.Sources.SelectMany(f => f.ChangeSets).ToList();
+        t.That(!all.Any(s => s.Category == "Portraits (characters)" || s.Id.Contains("portraits-characters", StringComparison.Ordinal)),
+            "no character portrait set in any data file");
+        t.That(Own(run).Count() == 6 && Own(run).All(s => s.Category is "AI" or "Text"), $"this mod's own sets: 6, AI and Text only ({Own(run).Count()})");
+        t.That(typeof(PatchSettings).GetProperty("MeitouPortraits") is null && PatchSettings.HeadingKey("meitou", "Portraits (characters)") is null
+            && PatchSettings.Toggles.Count(x => x.Source == "meitou") == 3, "no MeitouPortraits setting or toggle; meitou has its source and 2 headings");
+
+        var greenlander = run.Data.Find("17-gamedata.quack")!;
+        var baseGreenlander = Harness.BaseGame().Find("17-gamedata.quack")!;
+        t.That(greenlander.GetFloat("portrait distance") == baseGreenlander.GetFloat("portrait distance")
+            && greenlander.GetFloat("portrait offset y") == baseGreenlander.GetFloat("portrait offset y"),
+            $"the Greenlander keeps the base game's portrait framing ({greenlander.GetFloat("portrait distance")})");
+
+        var animals = all.Where(s => s.Source == "crunk" && s.Edits.Any(e => e.Field?.StartsWith("portrait", StringComparison.Ordinal) == true)).ToList();
+        t.That(animals.Count == 20 && animals.All(s => s.Category == "Animals"), $"Crunk's animal portrait sets: {animals.Count}, all under Animals");
+        t.That(animals.All(s => run.Summary.Outcomes[s.Id] == Outcome.Applied), "all 20 apply on the base game");
+        var hint = typeof(PatchSettings).GetProperty(nameof(PatchSettings.CrunkAnimals))!.GetCustomAttributes(typeof(SettingAttribute), false)
+            .Cast<SettingAttribute>().Single().Hint;
+        t.That(hint.StartsWith("Portraits", StringComparison.Ordinal), $"the Animals row's hint still names the portraits: \"{hint}\"");
+        var off = Harness.Run(Harness.BaseGame(), new PatchSettings { CrunkAnimals = false });
+        t.That(animals.All(s => off.Summary.Outcomes[s.Id] == Outcome.Off), "the Animals heading off turns the 20 animal portrait sets off");
     }
 
     static IEnumerable<ChangeSet> Own(RunResult run) => run.Files.Sources.Where(f => f.Source == "meitou").SelectMany(f => f.ChangeSets);
@@ -115,7 +125,7 @@ static class MeitouScenarios
     {
         var run = Harness.Run(Harness.BaseGame());
         var own = Own(run).ToList();
-        t.That(own.Count == 29 && own.All(s => run.Summary.Outcomes[s.Id] == Outcome.Applied) && run.Problem is null,
+        t.That(own.Count == 6 && own.All(s => run.Summary.Outcomes[s.Id] == Outcome.Applied) && run.Problem is null,
             $"the {own.Count} own sets apply on the base game", string.Join(", ", own.Select(s => $"{s.Id} {run.Summary.Outcomes[s.Id]}")));
         t.None(Verify.Sets(run, Outcome.Applied, expectNew: true).Where(b => b.StartsWith("meitou/", StringComparison.Ordinal)).ToList(),
             "each own edit holds its new value");
@@ -147,7 +157,7 @@ static class MeitouScenarios
         Harness.OtherMod(db, Scenarios.Change(db, GurglerHead, r => { r.Name = "Another Head"; r.Flags = 3; }));
         Harness.OtherMod(db, Scenarios.Change(db, GuardShifts, r => r.References["inherits from"] = [new FcsReference(GgasAddon, 0, 0, 0)]));
         var run = Harness.Run(db);
-        var own = Own(run).Where(s => s.Category != Portraits).ToDictionary(s => s.Edits[0].Record, s => run.Summary.Outcomes[s.Id]);
+        var own = Own(run).ToDictionary(s => s.Edits[0].Record, s => run.Summary.Outcomes[s.Id]);
 
         t.That(own[KlrLeft] == Outcome.Changed && run.Data.Find(KlrLeft)!.GetString("description") == "Another mod's arm.",
             $"KLR (left): skipped ({own[KlrLeft]}), the other mod's description stays");
@@ -224,7 +234,8 @@ static class MeitouScenarios
         var run = Harness.Run(db);
         var sets = Provided(run, "Splints.mod");
         var wrong = sets.Where(s => run.Summary.Outcomes[s.Id] != Outcome.Provided).Select(s => s.Id).ToList();
-        t.That(sets.Count == 14 && wrong.Count == 0, $"its {sets.Count} sets are left out as provided", string.Join(", ", wrong));
+        // 0.2.0: UPK's 14 and the 6 of data/splints.json (decision 11a).
+        t.That(sets.Count == 20 && wrong.Count == 0 && sets.Count(s => s.Source == "splints") == 6, $"its {sets.Count} sets are left out as provided", string.Join(", ", wrong));
         var split = run.Files.Sources.SelectMany(f => f.ChangeSets).Single(s => s.Id == "upk/gameplay/14472-rebirth.mod/guards-give-a-shit-ai-en");
         t.That(run.Summary.Outcomes[split.Id] == Outcome.Applied && split.Edits.All(e => e.Target != "377-Unofficial Patches for Kenshi.mod"),
             "the rest of a split set (14472's other goal) still applies");
@@ -261,14 +272,10 @@ static class MeitouScenarios
         var files = DataFiles.Load(Harness.ModFolder, _ => { });
         var presets = new Presets(files);
         var mine = PatchSettings.Toggles.Where(x => x.Source == "meitou").ToList();
-        t.That(mine.Count == 4, "a source toggle and three heading toggles");
-        var portraitsOff = Harness.Run(Harness.BaseGame(), new PatchSettings { MeitouPortraits = false });
-        t.That(Own(portraitsOff).All(s => portraitsOff.Summary.Outcomes[s.Id] == (s.Category == Portraits ? Outcome.Off : Outcome.Applied))
-            && portraitsOff.Data.Find("17-gamedata.quack")!.GetFloat("portrait distance") == 10f,
-            "the Portraits (characters) heading off: only its 23 sets are off, the Greenlander keeps distance 10");
+        t.That(mine.Count == 3, "a source toggle and two heading toggles (0.2.0: the portraits heading is gone)");
         var helper = new Bisect(files).Headings(new PatchSettings());
-        var heading = helper.Find(h => h.Key == nameof(PatchSettings.MeitouPortraits));
-        t.That(heading is { Sets.Count: 23 } && heading.Edits == 34, $"the troubleshooting helper lists the heading ({heading?.Name}, {heading?.Sets.Count} sets)");
+        var heading = helper.Find(h => h.Key == nameof(PatchSettings.MeitouText));
+        t.That(heading is { Sets.Count: > 0 }, $"the troubleshooting helper lists the Text heading ({heading?.Name}, {heading?.Sets.Count} sets)");
         foreach (string preset in new[] { Presets.FixesOnly, Presets.Balanced, Presets.Everything })
             t.That(mine.All(x => presets.Value(x, preset)), $"{preset}: the own sets (all fixes) are on");
     }

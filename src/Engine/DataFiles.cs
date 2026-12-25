@@ -14,9 +14,19 @@ public sealed class DataFiles
     /// <summary>
     /// The sources' load order: Crunk's description says it is meant to load after the Unofficial Patches; this mod's own sets ("meitou") last,
     /// as they finish or build on the others' (a meitou set may require a set of them); then the small mods taken in whole (Fixed Farm Storage, Storage
-    /// Amount Doubled, Cubic Cubes, Training Dummy (Attack Stat) Tweak), which share no edit with the others; any other source after these.
+    /// Amount Doubled, Cubic Cubes, Training Dummy (Attack Stat) Tweak), which share no edit with the others; then (0.2.0) the 29 small mods of the
+    /// "Small mods" group and the longer mercenary contracts; any other source after these.
     /// </summary>
-    public static readonly string[] SourceOrder = ["upk", "shidan", "crunk", "meitou", "farmstorage", "storagedoubled", "cubiccubes", "trainingdummy"];
+    public static readonly string[] SourceOrder =
+    [
+        "upk", "shidan", "crunk", "meitou", "farmstorage", "storagedoubled", "cubiccubes", "trainingdummy",
+        // 0.2.0: the small mods taken in whole, in the order they load in a load order holding them (tools/DataGen's SmallMods.All), then this
+        // mod's own longer mercenary contracts.
+        "generalbalance", "weakenemies", "hivesoldiers", "armorcolors", "crossbowmen", "forgivingtoughness", "tradedisguised", "uniquerecruits",
+        "strongergates", "splints", "cheapcopper", "sensibleslavers", "prisonercages", "platejackets", "moreskeletons", "antisneak",
+        "antiassassinate", "hardlabor", "funcrossbows", "drinkablewater", "usefulshoes", "shoppingecon", "purchasingpower", "econfood",
+        "shopsmoreitems", "pocketchange", "skeletonkits", "letstalk", "profitableslavery", "longercontracts",
+    ];
 
     /// <summary>
     /// The data files, in source order, then the race rules' (<see cref="RuleSets.Source"/>).

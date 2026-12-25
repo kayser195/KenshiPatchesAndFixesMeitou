@@ -141,9 +141,26 @@ static class PageScenarios
         "CrunkDialogue", "CrunkEconomy", "CrunkFaction", "CrunkFood", "CrunkMisc", "CrunkNoGo", "CrunkNpcs", "CrunkOptimizations", "CrunkRaces",
         "CrunkRecruits", "ShidanNpcGear", "UpkBuildings", "UpkCharacters", "UpkClothing", "UpkEnvironment", "UpkFactions", "UpkGameplay",
         "UpkGraphical", "UpkItems", "UpkRaces", "UpkResearch", "ShidanBuildings", "ShidanCharacters", "ShidanFactions", "ShidanGameplay",
-        "ShidanItems", "MeitouAi", "MeitouText", "MeitouPortraits", "RuleSouthHivePrinceMyRace", "RuleSouthHivePrinceTargetRace",
+        "ShidanItems", "MeitouAi", "MeitouText", "RuleSouthHivePrinceMyRace", "RuleSouthHivePrinceTargetRace",
         "RuleDeadhivePrinceMyRace", "RuleDeadhivePrinceTargetRace", "RuleHiveQueenTargetRace", "RuleSouthHiveDrones", "TroubleshootStatus",
         "ThisStart", "TroubleshootState",
+    ];
+
+    /// <summary>
+    /// The keys 0.1.0 kept that 0.2.0 removed: the character portraits' heading (decision D5a).
+    /// </summary>
+    static readonly string[] RemovedKeys = ["MeitouPortraits"];
+
+    /// <summary>
+    /// The keys 0.2.0 added: one source toggle per small mod and the longer mercenary contracts.
+    /// </summary>
+    static readonly string[] AddedKeys =
+    [
+        "GeneralBalanceFixes", "WeakEnemySquads", "ViableHiveSoldiers", "VanillaArmorColors", "MilitaryCrossbowmen", "ForgivingToughness",
+        "TradeWhileDisguised", "StrongerUniqueRecruits", "StrongerGates", "SplintKits", "CheaperCopper", "SensibleSlavers", "PrisonerCages",
+        "PlateJacketsEqual", "MoreSkeletons", "AntiSneak", "AntiAssassinate", "HardLaborStrength", "FunCrossbows", "DrinkableWater", "UsefulShoes",
+        "ShoppingEconomy", "PurchasingPower", "EconomyFoodRebalance", "ShopsMoreItems", "PocketChange", "SkeletonRepairKits", "LetsTalk",
+        "ProfitableSlavery", "LongerContracts",
     ];
 
     #endregion
@@ -157,6 +174,8 @@ static class PageScenarios
     [
         ("presets set the toggles; a hand change makes Custom", PresetsSetToggles),
         ("troubleshooting finds planted culprits", FindsCulprits),
+        ("0.2.0: a 0.1.0 settings file with the removed MeitouPortraits key loads cleanly", RemovedKeyLoads),
+        ("0.2.0: the Small mods rows and the contracts row", SmallModRows),
         ("troubleshooting restores the original settings exactly", RestoresExactly),
         ("troubleshooting: answers need a restart; repeatable; engine agrees", StepsAndEngine),
         ("page layout: short under a preset, every toggle reachable", Layout),
@@ -350,7 +369,16 @@ static class PageScenarios
         string refused = page.Helper.Answer(gone: true);
         t.That(page.Settings.TroubleshootState == before && refused.StartsWith("Restart the game first", StringComparison.Ordinal),
             "an answer before restarting is refused and changes nothing");
-        t.That(before.Length < ModSetting.MaxTextLength / 2, $"the saved state is {before.Length} characters (the row holds {ModSetting.MaxTextLength})");
+        // The state saves every toggle (0.2.0: 30 more); its longest form, every toggle off with the longest heading and set id, still fits.
+        var longest = TroubleshootState.Decode(before)!;
+        longest.Saved = PatchSettings.Toggles.ToDictionary(x => x.Key, _ => "false");
+        longest.Saved[nameof(PatchSettings.Preset)] = Presets.FixesOnly;
+        longest.Heading = PatchSettings.Toggles.Select(x => x.Key).MaxBy(k => k.Length)!;
+        longest.Set = Files.Value.Sources.SelectMany(f => f.ChangeSets).Select(c => c.Id).MaxBy(id => id.Length)!;
+        longest.Outcome = TroubleshootState.FoundHeading;
+        int worst = longest.Encode().Length;
+        t.That(before.Length < ModSetting.MaxTextLength && worst < ModSetting.MaxTextLength - 512,
+            $"the saved state is {before.Length} characters, at most {worst} (the row holds {ModSetting.MaxTextLength})");
 
         var culprit = new Bisect(Files.Value).Headings(new PatchSettings()).First(h => h.Key == nameof(PatchSettings.UpkFactions)).Sets[7];
         t.That(Trace(culprit).SequenceEqual(Trace(culprit)), "the same culprit gives the same steps and states twice");
@@ -428,8 +456,9 @@ static class PageScenarios
 
     /// <summary>
     /// The page's rows: under Fixes only, Balanced and Everything the top four rows (the warning only while an original is loaded), one header row
-    /// per source (its toggle), Shidan's NPC gear and the Troubleshooting switch, 10 rows; under Custom, or with Show all toggles on, every kind
-    /// and heading toggle too, 60 (the small mods' sub-group: its title and eight toggles). A source turned off hides its headings, Shidan off hides the NPC gear row; the helper's rows show while it
+    /// per source (its toggle), the longer contracts' row (0.2.0), Shidan's NPC gear and the Troubleshooting switch, 11 rows; under Custom, or with
+    /// Show all toggles on, every kind and heading toggle too, 90 (the storage mods' sub-group: its title and eight toggles; 0.2.0's Small mods:
+    /// its title and 29 rows; the portraits heading gone). A source turned off hides its headings, Shidan off hides the NPC gear row; the helper's rows show while it
     /// runs even with its switch off; the In force line follows the toggles.
     /// </summary>
     static void Layout(Checks t)
@@ -440,7 +469,7 @@ static class PageScenarios
             page.Player(nameof(PatchSettings.Preset), preset);
             var rows = Rows(page.Group);
             Console.WriteLine($"    {preset}: {rows.Count} rows; {page.Settings.InForce}");
-            int expected = preset == Presets.Custom ? 60 : 10;
+            int expected = preset == Presets.Custom ? 90 : 11;
             t.That(rows.Count == expected, $"{preset}: {expected} rows", string.Join(" | ", rows));
         }
 
@@ -448,24 +477,24 @@ static class PageScenarios
         var top = Rows(page.Group);
         t.That(top.Take(3).SequenceEqual(["Preset", "In force", "Show all toggles"])
             && top.Skip(3).SequenceEqual(["> Unofficial Patches for Kenshi", "> Shidan's Tweaks & Fixes", "> Crunk Tweak Compilation",
-                "> This mod's own fixes", "> Race rules", "> Shidan's NPC gear", "> Troubleshooting"]),
-            "under a preset: preset, In force, Show all toggles, the five sources, NPC gear, Troubleshooting", string.Join(" | ", top));
-        t.That(page.Settings.InForce == "Fixes only: all sources; fixes; 27 of 41 headings on; NPC gear off.",
+                "> This mod's own fixes", "> Race rules", "> Longer mercenary contracts", "> Shidan's NPC gear", "> Troubleshooting"]),
+            "under a preset: preset, In force, Show all toggles, the five sources, the contracts, NPC gear, Troubleshooting", string.Join(" | ", top));
+        t.That(page.Settings.InForce == "Fixes only: all sources; fixes; 26 of 40 headings on; NPC gear off.",
             "In force sums up Fixes only", page.Settings.InForce);
 
         page.Player(nameof(PatchSettings.ShowAllToggles), true);
         var all = Rows(page.Group).Select(r => r.Trim().TrimStart('>').Trim()).ToList();
         var labels = page.Group.Settings.Where(s => PatchSettings.Toggles.Any(x => x.Key == s.Key)).ToList();
-        t.That(page.Settings.Preset == Presets.FixesOnly && Rows(page.Group).Count == 60,
-            "Show all toggles lists every toggle (60 rows) and leaves the preset as it is");
+        t.That(page.Settings.Preset == Presets.FixesOnly && Rows(page.Group).Count == 90,
+            "Show all toggles lists every toggle (90 rows) and leaves the preset as it is");
         t.That(labels.Count == PatchSettings.Toggles.Count && labels.All(s => s.Visible),
             $"every one of the {PatchSettings.Toggles.Count} toggles is visible with Show all toggles on");
 
         page.Player(nameof(PatchSettings.Crunk), false);
         var noCrunk = Rows(page.Group);
-        t.That(page.Settings.Preset == Presets.Custom && noCrunk.Count == 60 - 13 && noCrunk.Contains("> Crunk Tweak Compilation"),
+        t.That(page.Settings.Preset == Presets.Custom && noCrunk.Count == 90 - 13 && noCrunk.Contains("> Crunk Tweak Compilation"),
             "Crunk off: its 13 headings are hidden, its own row stays (preset Custom)", string.Join(" | ", noCrunk));
-        t.That(page.Settings.InForce == "Custom: all sources but Crunk; fixes; 27 of 41 headings on; NPC gear off.",
+        t.That(page.Settings.InForce == "Custom: all sources but Crunk; fixes; 26 of 40 headings on; NPC gear off.",
             "In force names the source turned off", page.Settings.InForce);
         page.Player(nameof(PatchSettings.Shidan), false);
         t.That(!Rows(page.Group).Contains("> Shidan's NPC gear"), "Shidan off: the NPC gear row is hidden");
@@ -475,14 +504,77 @@ static class PageScenarios
         t.That(!Rows(helper.Group).Contains("  Status"), "the helper's rows are folded behind its switch by default");
         helper.Player(nameof(PatchSettings.ShowTroubleshooting), true);
         var open = Rows(helper.Group);
-        t.That(open.Count == 14 && open.Skip(10).SequenceEqual(["  Status", "  This start", "  Troubleshoot a problem", "  Show the details"]),
-            "Troubleshooting on: status, this start, Start and Show (14 rows)", string.Join(" | ", open));
+        t.That(open.Count == 15 && open.Skip(11).SequenceEqual(["  Status", "  This start", "  Troubleshoot a problem", "  Show the details"]),
+            "Troubleshooting on: status, this start, Start and Show (15 rows)", string.Join(" | ", open));
         t.That(helper.Settings.Preset == Presets.Everything, "the two view switches are not toggles: the preset stays Everything");
         helper.Helper.Start();
         helper.Player(nameof(PatchSettings.ShowTroubleshooting), false);
         var running = Rows(helper.Group);
         t.That(helper.Settings.State is not null && running.Contains("  Problem still there") && running.Contains("  Restore my settings"),
             "while the helper runs its rows stay shown with the switch off", string.Join(" | ", running));
+    }
+
+    /// <summary>
+    /// A settings file 0.1.0 wrote, holding the removed <c>MeitouPortraits</c> key (off, as a player who turned it off kept it) among others
+    /// (Custom, Crunk off, a training dummy toggle off): the data phase's reader logs nothing and gives every other value as saved; the page loads
+    /// the same toggles and does not keep the removed key; every remaining 0.1.0 key is still a setting; the new keys start on.
+    /// </summary>
+    static void RemovedKeyLoads(Checks t)
+    {
+        var earlier = new Dictionary<string, string>
+        {
+            ["Preset"] = Presets.Custom, ["MeitouPortraits"] = "false", ["Crunk"] = "false", ["TrainingDummyLevels"] = "false", ["MeitouText"] = "true",
+        };
+        string file = Path.Combine(Path.GetTempPath(), $"kpfm-removed-{Environment.ProcessId}-meitou.user.json");
+        File.WriteAllText(file, JsonSerializer.Serialize(new { modSettings = new Dictionary<string, object> { [ModId] = earlier } }));
+        var log = new List<string>();
+        var read = SavedSettings.ReadFrom(file, ModId, log.Add);
+        File.Delete(file);
+        t.That(log.Count == 0, "the data phase's reader logs nothing", string.Join(" | ", log));
+        t.That(read.Preset == Presets.Custom && !read.Crunk && !read.TrainingDummyLevels && read.MeitouText && read.Meitou && read.MeitouAi,
+            "every other saved value is read as saved");
+        t.That(AddedKeys.All(read.Get), "the 30 new toggles start on");
+
+        var page = new Page(earlier);
+        t.That(page.Settings.Preset == Presets.Custom && !page.Settings.Crunk && !page.Settings.TrainingDummyLevels, "the page loads the same values");
+        t.That(page.Group.Settings.All(s => !RemovedKeys.Contains(s.Key)) && !page.Kept().ContainsKey("MeitouPortraits"),
+            "the page has no row for the removed key and does not keep it");
+        t.None(EarlierKeys.Where(k => page.Group.Settings.All(s => s.Key != k)).ToList(), "every other 0.1.0 key is still a setting");
+        var pageKeys = page.Group.Settings.Select(s => s.Key).ToHashSet();
+        t.That(AddedKeys.All(pageKeys.Contains), "the page has a row for each new key");
+    }
+
+    /// <summary>
+    /// The 29 small mods' rows sit under "Small mods" (each a source toggle; their sets have no heading toggle), in the order they load, listed
+    /// under Custom or with Show all toggles on; the contracts row heads its own sub-group, listed always. Each small mod source has exactly one heading (its title) and one data file.
+    /// </summary>
+    static void SmallModRows(Checks t)
+    {
+        var page = new Page();
+        var small = page.Group.Settings.Where(s => s.SubGroup == "Small mods").Select(s => s.Key).ToList();
+        t.That(small.SequenceEqual(AddedKeys.Take(29)), $"29 rows under Small mods, in load order ({small.Count})", string.Join(", ", small));
+        var contracts = page.Group.Settings.Where(s => s.SubGroup == "Longer mercenary contracts").ToList();
+        t.That(contracts.Count == 1 && contracts[0].Key == "LongerContracts", "the contracts row is its sub-group's only row");
+        foreach (string preset in new[] { Presets.FixesOnly, Presets.Balanced, Presets.Everything })
+        {
+            page.Player(nameof(PatchSettings.Preset), preset);
+            var rows = Rows(page.Group);
+            t.That(!rows.Contains("> Small mods") && rows.Contains("> Longer mercenary contracts"),
+                $"{preset}: the Small mods rows are listed as the headings are (hidden), the contracts row is listed");
+        }
+        page.Player(nameof(PatchSettings.ShowAllToggles), true);
+        var all = Rows(page.Group);
+        int head = all.IndexOf("> Small mods");
+        t.That(head >= 0 && all.Skip(head + 1).TakeWhile(r => r.StartsWith("  ", StringComparison.Ordinal)).Count() == 29,
+            "Show all toggles lists the 29 Small mods rows");
+        page.Player(nameof(PatchSettings.Preset), Presets.Custom);
+        t.That(Rows(page.Group).Contains("> Small mods"), "Custom lists them too");
+
+        var sources = Files.Value.Sources.Where(f => PatchSettings.Toggles.Any(x => x.Scope == ToggleScope.Source && x.Source == f.Source
+            && AddedKeys.Contains(x.Key))).ToList();
+        t.That(sources.Count == 30, $"30 data files behind the 30 rows ({sources.Count})");
+        t.None(sources.Where(f => f.Source != "longercontracts" && f.ChangeSets.Select(c => c.Category).Distinct().Count() != 1).Select(f => f.Source).ToList(),
+            "each small mod's sets share one heading");
     }
 
     /// <summary>

@@ -36,6 +36,20 @@ public sealed class CurrentData(GameDatabase data)
     }
 
     /// <summary>
+    /// The first mod file, other than the base game's own files, that defined or changed the loaded <paramref name="record"/>, or null. A record
+    /// removal is a change like any other: it applies only while the record holds the base game's content, so it never takes out what another
+    /// mod put in the record (0.2.0: Prisoner Cage Now! removes the research 'Imprisonment' that Forgotten Buildings, loaded after it, adds its
+    /// buildings to; the game keeps the record for them). Records this pass added count as not changed.
+    /// </summary>
+    public string? ChangedByMod(string record)
+    {
+        if (_queued.ContainsKey(EditKeys.Record(record))) return null;
+        if (data.Find(record) is not { } loaded) return null;
+
+        return loaded.ModifiedBy.Prepend(loaded.DefinedBy).FirstOrDefault(f => !LoadOrder.BaseFiles.Contains(f, StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
     /// Whether <paramref name="record"/> exists: loaded and not removed by this pass, or added by it.
     /// </summary>
     public bool Exists(string record)

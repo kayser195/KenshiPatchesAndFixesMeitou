@@ -99,8 +99,9 @@ static class Scenarios
         foreach (string line in run.Log.Where(l => !l.StartsWith("skipped", StringComparison.Ordinal))) Console.WriteLine("    log: " + line);
 
         t.That(run.Problem is null, "the merge check accepts every queued change", run.Problem ?? "");
-        t.That(total == sets.Count && run.Files.Sources.Select(f => f.Source).SequenceEqual(["upk", "shidan", "crunk", "meitou", "farmstorage", "storagedoubled", "cubiccubes", "trainingdummy", "rules"]),
-            $"{total} change sets loaded, in the order upk, shidan, crunk, this mod's own (meitou), the storage and Foodcube mods, then the race rules");
+        t.That(total == sets.Count && run.Files.Sources.Select(f => f.Source).SequenceEqual([.. DataFiles.SourceOrder, "rules"]),
+            $"{total} change sets loaded, in the order upk, shidan, crunk, this mod's own (meitou), the storage and Foodcube mods, the 29 small mods, "
+            + "the longer contracts, then the race rules");
         t.That(run.Summary.Count(Outcome.Undecided) == undecided, $"{undecided} sets skipped for undecided conflicts");
         t.That(run.Summary.Count(Outcome.DecidedAway) == decidedAway, $"{decidedAway} sets left out whole by decisions");
         int replaced = run.Summary.Count(Outcome.Replaced);
@@ -168,8 +169,9 @@ static class Scenarios
         var edits = run.Files.Sources.SelectMany(f => f.ChangeSets.SelectMany(s => s.Edits.Select(e => (f.Source, Edit: e))))
             .GroupBy(x => EditKeys.Of(x.Edit))
             .ToDictionary(g => g.Key, g => g.ToList());
-        t.That(run.Files.Conflicts.Conflicts.Count == 18 && run.Files.Conflicts.Conflicts.All(c => c.Decision.Trim().Length > 0),
-            $"18 conflicts, all decided ({run.Files.Conflicts.Conflicts.Count})");
+        // 0.2.0: the 18 of 0.1.0 and 32 with the small mods (user decisions 2a, 3a, 4c, 10a, 14a, 15a and N1).
+        t.That(run.Files.Conflicts.Conflicts.Count == 50 && run.Files.Conflicts.Conflicts.All(c => c.Decision.Trim().Length > 0),
+            $"50 conflicts, all decided ({run.Files.Conflicts.Conflicts.Count})");
         foreach (var c in run.Files.Conflicts.Conflicts)
         {
             string decision = c.Decision.Trim();
@@ -199,8 +201,11 @@ static class Scenarios
     {
         var run = Harness.Run(Harness.BaseGame());
         var files = AllSets(run).SelectMany(s => s.Edits).SelectMany(Filenames).ToList();
-        t.That(files.Count > 0 && files.All(f => !f.Replace('\\', '/').TrimStart('.', '/').StartsWith("mods/", StringComparison.OrdinalIgnoreCase)),
-            $"no edit points a field at a mod's folder ({files.Count} filename values, all under the game's data)");
+        // 0.2.0, D4(a): the one exception is this mod's own Foodcube picture, which it ships.
+        const string Icon = @".\mods\KenshiPatchesAndFixesMeitou\icons\Foodcube_2x2.png";
+        t.That(files.Count > 0 && files.Count(f => f == Icon) == 1
+            && files.Where(f => f != Icon).All(f => !f.Replace('\\', '/').TrimStart('.', '/').StartsWith("mods/", StringComparison.OrdinalIgnoreCase)),
+            $"no edit points a field at another mod's folder ({files.Count} filename values: under the game's data, and this mod's own Foodcube picture)");
 
         string report = File.ReadAllText(Path.Combine(Harness.ModFolder, "../../../left-out-assets.md"));
         var listed = System.Text.RegularExpressions.Regex.Matches(report, @"^- `([^`]+)`", System.Text.RegularExpressions.RegexOptions.Multiline)
@@ -213,7 +218,11 @@ static class Scenarios
         var dyes = AllSets(run).SelectMany(s => s.Edits).Where(e => e.Field == "dont colorise" || (e.Content?.Fields.Any(f => f.Field == "dont colorise" && f.Value.ValueKind == System.Text.Json.JsonValueKind.False) ?? false));
         t.That(!dyes.Any(e => e.Id.StartsWith("shidan:", StringComparison.Ordinal)), "no Shidan edit turns dont colorise off or adds a dyed item");
         var samurai = run.Data.Records.Values.First(r => r.Name == "Samurai Armour" && r.Type == FcsRecordType.Armour);
-        t.That(samurai.GetBool("dont colorise"), "Samurai Armour keeps dont colorise (Meitou's dye setting covers it)");
+        // 0.2.0: Vanilla Armor Colors (merged whole, as the player had it) turns it off on 25 armours, Samurai Armour among them; Shidan's own
+        // coloured items stay out.
+        var colours = AllSets(run).Where(s => s.Source == "armorcolors").SelectMany(s => s.Edits).Single(e => e.Record == samurai.StringId);
+        t.That(samurai.GetBool("dont colorise") == colours.New.Value!.Value.GetBoolean(),
+            "Samurai Armour's dont colorise is Vanilla Armor Colors' value, not Shidan's (Meitou's dye setting covers Shidan's part)");
 
         string[] slope = ["max slope", "vertical position tolerance", "match slope", "footprint vertical", "above ground", "affects footprint"];
         var slopeEdits = AllSets(run).Where(s => s.Source == "upk").SelectMany(s => s.Edits).Where(e => slope.Contains(e.Field)).ToList();
@@ -232,7 +241,10 @@ static class Scenarios
         string flies = "upk:95425-sfx.mod|field|float:cutoff", weapon = "upk:3988-gamedata.base|ref|weapon|3968-gamedata.base";
         t.That(!edits.Any(e => e.Id == flies || e.Id == weapon), "neither edit is in the data");
 
-        t.That(run.Data.Find("95425-sfx.mod")!.GetFloat("cutoff") == 50, "Corpse Flies keeps the base cutoff 50 (MeitouClient's Quiet corpse flies covers it)");
+        // 0.2.0: General Balance Fixes (merged whole, as the player had it) sets its own Corpse Flies cutoff; UPK's stays left out.
+        float flyCutoff = AllSets(run).Where(s => s.Source == "generalbalance").SelectMany(s => s.Edits).Single(e => e.Record == "95425-sfx.mod").New.Value!.Value.GetSingle();
+        t.That(run.Data.Find("95425-sfx.mod")!.GetFloat("cutoff") == flyCutoff && flyCutoff != 50,
+            $"Corpse Flies takes General Balance Fixes' cutoff {flyCutoff}, not UPK's (MeitouClient's Quiet corpse flies covers UPK's)");
         var turtle = run.Data.Find("3988-gamedata.base")!;
         t.That(!turtle.GetReferences("weapon").Any(), "the Swamp Turtle names no weapon (MeitouClient's Swamp turtle attacks covers it)");
         t.That(turtle.GetInt("attack type") == NewInt(run, "upk", "3988-gamedata.base", "attack type"), "UPK's Swamp Turtle attack type still applies");
@@ -241,7 +253,10 @@ static class Scenarios
             .Where(x => x.Edit.RecordType == "AmbientSound" && x.Edit.Field == "cutoff").ToList();
         int applied = sounds.Count(x => run.Summary.Outcomes[x.Set.Id] == Outcome.Applied
             && Math.Abs(run.Data.Find(x.Edit.Record)!.GetFloat("cutoff") - x.Edit.New.Value!.Value.GetSingle()) < 1e-4);
-        t.That(sounds.Count == 23 && applied == 23, $"UPK's other ambient sound cutoffs apply ({applied} of {sounds.Count}, 23 expected)");
+        // 0.2.0, decision 15a: Torch Fire's cutoff is General Balance Fixes' 10, so UPK's edit there is left out.
+        var torch = sounds.Single(x => x.Edit.Record == "95424-sfx.mod");
+        t.That(sounds.Count == 23 && applied == 22 && run.Summary.LeftOutByDecision.Contains(torch.Edit.Id) && run.Data.Find("95424-sfx.mod")!.GetFloat("cutoff") == 10,
+            $"UPK's other ambient sound cutoffs apply ({applied} of {sounds.Count}; 22 expected, Torch Fire's taken by General Balance Fixes' 10, decision 15a)");
     }
 
     /// <summary>
@@ -314,8 +329,11 @@ static class Scenarios
     {
         var baseRun = Harness.Run(Harness.BaseGame());
         var sets = AllSets(baseRun).ToList();
-        var missing = sets.Select(s => (s.Source, s.Category)).Distinct().Where(x => new PatchSettings().CategoryOn(x.Source, x.Category) is null).ToList();
-        t.That(missing.Count == 0, $"every heading has a toggle ({sets.Select(s => (s.Source, s.Category)).Distinct().Count()} headings)",
+        // 0.2.0: a small mod's (and the contracts') one heading is switched by its source row alone.
+        var headings = sets.Select(s => (s.Source, s.Category)).Distinct().ToList();
+        var missing = headings.Where(x => new PatchSettings().CategoryOn(x.Source, x.Category) is null
+            && !(new PatchSettings().SourceOn(x.Source) is not null && headings.Count(h => h.Source == x.Source) == 1)).ToList();
+        t.That(missing.Count == 0, $"every heading has a toggle, or is the one heading of a source its row switches ({headings.Count} headings)",
             string.Join(", ", missing));
 
         foreach (var (source, category) in sets.Select(s => (s.Source, s.Category)).Distinct())
@@ -349,7 +367,8 @@ static class Scenarios
             t.That(run.Summary.Count(Outcome.Off) == want, $"{flag} off: the {want} {kind} sets are off ({run.Summary.Count(Outcome.Off)})");
         }
 
-        var none = new PatchSettings { Upk = false, Shidan = false, Crunk = false, Meitou = false, RaceRules = false, FarmStorage = false, StorageDoubled = false, CubicCubes = false, TrainingDummy = false };
+        var none = new PatchSettings();
+        foreach (var x in PatchSettings.Toggles.Where(x => x.Scope == ToggleScope.Source)) none.Set(x.Key, false);
         var nothing = Harness.Run(Harness.BaseGame(), none);
         t.That(nothing.Changes == 0, $"every source and the race rules off: nothing is queued ({nothing.Changes} changes)");
     }
@@ -461,7 +480,8 @@ static class Scenarios
             $"{npc} holds Shidan's entries of those lists");
         t.None(Unchanged(run, weapons, except: null).Where(x => !x.Contains(edit.Target!)).ToList(),
             $"none of {npc}'s other weapons edits is applied (the list stays as the other mod left it)");
-        var wrong = gear.Except(mine).Where(s => run.Summary.Outcomes[s.Id] is not (Outcome.Applied or Outcome.AlreadyPresent)).Select(s => s.Id).ToList();
+        // 0.2.0, decision 10a: the Mercenary Captain's carried-items set holds only the repair kit NPCs Have Skeleton Repair Kits sets: left out whole.
+        var wrong = gear.Except(mine).Where(s => run.Summary.Outcomes[s.Id] is not (Outcome.Applied or Outcome.AlreadyPresent or Outcome.DecidedAway)).Select(s => s.Id).ToList();
         t.None(wrong, $"the other {gear.Count - mine.Count} NPC gear sets (the limbs' set included) still apply");
     }
 
@@ -483,7 +503,7 @@ static class Scenarios
             string.Join(", ", notSkipped.Concat(dangling).Take(5)));
         t.That(cut.Log.Count(l => l.Contains("it needs " + shared.Id, StringComparison.Ordinal)) == needing.Count, "one log line per set skipped for it");
         var sameNpcs = gear.Where(s => s != shared && s.Requires is null && npcs.Contains(s.Edits[0].Record)).ToList();
-        var notApplied = sameNpcs.Where(s => cut.Summary.Outcomes[s.Id] is not (Outcome.Applied or Outcome.AlreadyPresent)).Select(s => s.Id).ToList();
+        var notApplied = sameNpcs.Where(s => cut.Summary.Outcomes[s.Id] is not (Outcome.Applied or Outcome.AlreadyPresent or Outcome.DecidedAway)).Select(s => s.Id).ToList();
         t.That(sameNpcs.Count > 0 && notApplied.Count == 0,
             $"those NPCs' {sameNpcs.Count} other sets (weapons, clothing, carried items) still apply", string.Join(", ", notApplied.Take(5)));
     }
@@ -576,8 +596,12 @@ static class Scenarios
 
         var all = Harness.BaseGame();
         foreach (var original in Originals) Load(all, original);
-        // The storage and Foodcube mods are not among the three originals: off here, their sets apply on the base game (StorageScenarios).
-        var full = Harness.Run(all, new PatchSettings { FarmStorage = false, StorageDoubled = false, CubicCubes = false, TrainingDummy = false });
+        // The storage and Foodcube mods, the 29 small mods and the contracts are not among the three originals: off here, their sets apply on
+        // the base game (StorageScenarios, SmallModScenarios).
+        var others = new PatchSettings();
+        foreach (var x in PatchSettings.Toggles.Where(x => x.Scope == ToggleScope.Source && x.Source is not ("upk" or "shidan" or "crunk" or "meitou" or "rules")))
+            others.Set(x.Key, false);
+        var full = Harness.Run(all, others);
         var appliedAll = full.Summary.Outcomes.Where(o => o.Value == Outcome.Applied).Select(o => o.Key).ToList();
         var ownSets = AllSets(full).Where(s => s.Source == "meitou" && full.Summary.Outcomes[s.Id] == Outcome.Applied).ToList();
         int own = ownSets.Count, ownRecords = ownSets.SelectMany(s => s.Edits).Select(e => e.Record).Distinct(StringComparer.Ordinal).Count();
@@ -638,6 +662,9 @@ static class Scenarios
 
         var current = new CurrentData(run.Data);
         var left = run.Summary.LeftOutByDecision.ToHashSet();
+        // A record a set still on removes (0.2.0, N1: Prisoner Cages Now! removes the 'Imprisonment' research): edits of it have nothing to keep.
+        var removed = AllSets(run).Where(s => run.Summary.Outcomes[s.Id] is Outcome.Applied or Outcome.AlreadyPresent)
+            .SelectMany(s => s.Edits).Where(e => e.Op == EditOps.RemoveRecord).Select(e => e.Record).ToHashSet(StringComparer.Ordinal);
         var onValues = AllSets(run)
             .Where(s => run.Summary.Outcomes[s.Id] is Outcome.Applied or Outcome.AlreadyPresent)
             .SelectMany(s => s.Edits.Where(e => !left.Contains(e.Id)))
@@ -647,7 +674,7 @@ static class Scenarios
             .. AllSets(run)
                 .Where(s => run.Summary.Outcomes[s.Id] == Outcome.Off)
                 .SelectMany(s => s.Edits)
-                .Where(e => !ByRule(e))
+                .Where(e => !ByRule(e) && !removed.Contains(e.Record))
                 .Where(e => !RecordValues.Same(current.Of(e), e.Expected) && !onValues[EditKeys.Of(e)].Any(v => RecordValues.Same(current.Of(e), v)))
                 .Select(e => $"{e.Id}: {RecordValues.Text(current.Of(e))}"),
         ];
@@ -669,7 +696,9 @@ static class Scenarios
     /// </summary>
     static bool GivenAway(RunResult run, string source, Edit edit)
     {
-        var c = run.Files.Conflicts.Conflicts.FirstOrDefault(c => c.Key == EditKeys.Of(edit));
+        // As the engine's Decisions: the edit's own key, else a conflict over its whole record (0.2.0, N1: a record one source removes).
+        var c = run.Files.Conflicts.Conflicts.FirstOrDefault(c => c.Key == EditKeys.Of(edit))
+            ?? run.Files.Conflicts.Conflicts.FirstOrDefault(c => c.Key == EditKeys.Record(edit.Record));
         return c is not null && c.Versions.Any(v => v.Source == source) && c.Decision.Trim() is { Length: > 0 } d && d != source && d != "skip"
             && (d == "vanilla" || c.Versions.Any(v => v.Source == d));
     }
@@ -686,12 +715,15 @@ static class Scenarios
     /// </summary>
     static System.Reflection.PropertyInfo Property(PatchSettings settings, string source, string category)
     {
-        foreach (var p in typeof(PatchSettings).GetProperties().Where(p => p.PropertyType == typeof(bool)))
+        foreach (var p in typeof(PatchSettings).GetProperties().Where(p => p.PropertyType == typeof(bool) && p.CanWrite))
         {
             var copy = new PatchSettings();
             p.SetValue(copy, false);
             if (copy.CategoryOn(source, category) == false) return p;
         }
+        // A heading without a toggle of its own (0.2.0's small mods, the contracts): its source's row.
+        if (settings.CategoryOn(source, category) is null && PatchSettings.Toggles.FirstOrDefault(x => x.Scope == ToggleScope.Source && x.Source == source) is { } row)
+            return typeof(PatchSettings).GetProperty(row.Key)!;
         throw new InvalidOperationException($"no toggle for {source} {category}");
     }
 
@@ -712,7 +744,11 @@ static class Scenarios
     /// </summary>
     internal static void Load(GameDatabase db, (string Source, string Folder, string File) original)
     {
-        string path = Path.GetFullPath(Path.Combine(Harness.ModFolder, "../../../..", original.Folder, original.File));
+        // The source folders sit next to the project; KPAF_SOURCES names another folder holding them (as tools/DataGen's --sources). A source
+        // that is in neither skips the scenario.
+        string folder = Environment.GetEnvironmentVariable("KPAF_SOURCES") is { Length: > 0 } sources ? sources : Path.Combine(Harness.ModFolder, "../../../..");
+        string path = Path.GetFullPath(Path.Combine(folder, original.Folder, original.File));
+        if (!File.Exists(path)) throw new MissingModException(original.File);
         db.Apply(FcsReader.ReadFile(path), original.File);
     }
 

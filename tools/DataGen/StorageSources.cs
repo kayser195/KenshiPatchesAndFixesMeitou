@@ -147,8 +147,7 @@ static class StorageSources
             t => t == "Item|inventory footprint width",
             (item, edits) => $"{item}: {string.Join(", ", edits.Select(e => $"{e.Field} {Text(e.Expected)} -> {Text(e.New)}"))}, so it takes 2x2 "
                 + "slots instead of 3x2. From Cubic Cubes (Workshop \"Foodcubes³\" 1660366171, by Nernbutt); same value as that mod, so with it "
-                + "still enabled the set counts as already present. Its picture (a square icon in its own folder) is not carried: the cube keeps "
-                + "the base game's picture.",
+                + "still enabled the set counts as already present. Its square picture comes from this mod's own copy (the next set).",
             "cubic-cubes");
         if (sets.Count != 1 || sets[0].Edits.Count != 1 || left.Count != 1)
             throw new InvalidOperationException($"{CubicMod}: {sets.Count} sets, {left.Count} file edits; expected the Foodcube's width and its icon: review");
@@ -168,6 +167,39 @@ static class StorageSources
         ];
         return sets;
     }
+
+    /// <summary>
+    /// Decision D4(a): the Foodcube's icon pointed at this mod's own 2x2 picture (<see cref="FoodcubeIcon"/>, cut from the game's
+    /// Foodcube.png like Cubic Cubes' own), a set of its own right after <paramref name="width"/>, which it requires (a square picture on a 3x2
+    /// cube would look stretched). Same kind and heading as the width, so the presets and toggles keep them together. Left out while Cubic
+    /// Cubes is loaded: that mod points the icon at its own copy of the same picture.
+    /// </summary>
+    public static ChangeSet CubicIcon(Edit theirs, ChangeSet width) => new()
+    {
+        Id = $"{CubicKey}/{ChangeSets.Slug(CubicHeading)}/{theirs.Record}/icon",
+        Source = CubicKey,
+        Kind = Kinds.Balance,
+        Category = CubicHeading,
+        Description = $"{theirs.RecordName.Trim()}: its icon set to a 2x2 picture to match its 2x2 size: this mod's own icons/{FoodcubeIcon.FileName}, "
+            + "cut from the game's own Foodcube picture (the same picture Cubic Cubes shows; that mod's file is not shipped). Needs the width "
+            + "set; left out while cubic cubes.mod is loaded, which shows its own copy of the same picture.",
+        Edits =
+        [
+            new Edit
+            {
+                Op = theirs.Op,
+                Record = theirs.Record,
+                RecordName = theirs.RecordName,
+                RecordType = theirs.RecordType,
+                FieldType = theirs.FieldType,
+                Field = theirs.Field,
+                Expected = theirs.Expected,
+                New = RecordValues.Of(FoodcubeIcon.FieldValue),
+            },
+        ],
+        Requires = [width.Id],
+        ProvidedBy = [CubicMod + ".mod"],
+    };
 
     public const string DummyKey = "trainingdummy";
     public const string DummyName = "Training Dummy (Attack Stat) Tweak";

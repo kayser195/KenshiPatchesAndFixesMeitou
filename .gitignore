@@ -7,6 +7,17 @@ out/
 .vscode/
 .idea/
 
+# Built releases kept locally and archives
+releases/
+*.zip
+*.7z
+
+# Editor and system files
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
 # Scratch and backup files
 *.bak
 *.orig
@@ -30,6 +41,8 @@ conflicts.json
 conflicts.md
 left-out-assets.md
 reports/
+# The Foodcube picture DataGen cuts from the game's own (game art)
+icons/
 
 # Local notes (the full README with its tables, test plan and simulation results): never committed
 NOTES.local.md

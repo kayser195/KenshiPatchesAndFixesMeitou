@@ -26,7 +26,27 @@ static class LeftOut
             + "mods name their ids; none names Shidan's).",
         "shidan: its coloured clothes ('dont colorise' turned off on base armour, and the dyed items it adds, with every reference to them): "
             + "MeitouClient's own 'Dye all colourable player gear' setting covers this.",
+        "shidan: its race group 'Dead Hive' (listing the Deadhive Prince, Soldier and Worker; left out by user decision, 0.2.1): mods that make the "
+            + "Deadhive races playable list them under Hive already, so character creation offered them twice, and as the last group listing them "
+            + "it made the game count them as 'Dead Hive' instead of 'Hive', which changes which dialogue lines reach them and what they eat. "
+            + "Shidan's other edits of the Deadhive races are kept.",
     ];
+
+    /// <summary>
+    /// Shidan's race group "Dead Hive", left out whole (0.2.1, the user's decision, without a setting): it lists the three Deadhive races (Deadhive
+    /// Prince <c>18915-small_changes_otto.mod</c>, Deadhive Soldier <c>42031-rebirth.mod</c>, Deadhive Worker <c>42027-rebirth.mod</c>), which mods
+    /// such as RecruitPrisoners make playable and put under the base game's Hive group. With this group they showed twice in character creation,
+    /// and since the game counts a race as belonging to the last group that lists it, the Deadhive races counted as "Dead Hive" instead of "Hive"
+    /// (dialogue race tests and special food read the group). The group is an editor and classification record only: nothing in Shidan's mod, the
+    /// other sources or the base game names it, and characters hold a race, never a group. Every statement adding it, changing it or naming it is
+    /// dropped (<see cref="Filter"/> checks there is exactly the one that adds it, so a changed id is noticed instead of the group coming back).
+    /// </summary>
+    public const string DeadHiveGroup = "5008408-Shidan's Tweaks & Fixes.mod";
+
+    /// <summary>
+    /// Shidan's statements left out with <see cref="DeadHiveGroup"/>.
+    /// </summary>
+    public static List<Statement> DeadHive { get; } = [];
 
     /// <summary>
     /// The heading of the coloured clothes in <see cref="Dropped"/>.
@@ -132,6 +152,13 @@ static class LeftOut
                 continue;
             }
 
+            if (source == "shidan" && (s.Edit.Record == DeadHiveGroup || s.Edit.Target == DeadHiveGroup
+                    || (s.Edit.Content is { } dc && dc.References.Any(r => r.Target == DeadHiveGroup))))
+            {
+                DeadHive.Add(s);
+                continue;
+            }
+
             if (coloured.Count > 0 && IsColoured(s, coloured))
             {
                 if (s.Changes) Dropped.Add((ColouredClothes, s));
@@ -146,6 +173,8 @@ static class LeftOut
             throw new InvalidOperationException($"{s.Edit.RecordName} ({s.Edit.Record}) is added naming a left-out copy of a UPK record: decide how to handle it");
         if (source == "shidan" && ShidanCopies.Keys.FirstOrDefault(id => !Duplicates.Any(d => d.Edit.Record == id && d.Edit.Op == EditOps.AddRecord)) is { } gone)
             throw new InvalidOperationException($"shidan no longer adds {gone}: update LeftOut.ShidanCopies");
+        if (source == "shidan" && DeadHive.Count(d => d.Edit.Op == EditOps.AddRecord && d.Edit.Record == DeadHiveGroup && d.Edit.RecordType == "RaceGroup") != 1)
+            throw new InvalidOperationException($"shidan no longer adds the race group {DeadHiveGroup} ('Dead Hive'): update LeftOut.DeadHiveGroup");
         foreach (var s in kept.Where(s => s.Edit.Content is { } c && c.References.Any(r => coloured.Contains(r.Target))))
             throw new InvalidOperationException($"{s.Edit.RecordName} ({s.Edit.Record}) is added naming a left-out coloured item: decide how to handle it");
         return kept;

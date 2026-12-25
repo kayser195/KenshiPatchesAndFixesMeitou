@@ -41,7 +41,7 @@ static class Program
     static int RunAll(string[] args)
     {
         var checks = new Checks();
-        foreach (var (name, scenario) in Scenarios.All.Concat(MeitouScenarios.All).Concat(StorageScenarios.All).Concat(DummyScenarios.All).Concat(RuleScenarios.All).Concat(PageScenarios.All).Concat(WorkshopScenarios.All))
+        foreach (var (name, scenario) in Scenarios.All.Concat(MeitouScenarios.All).Concat(StorageScenarios.All).Concat(DummyScenarios.All).Concat(RuleScenarios.All).Concat(PageScenarios.All).Concat(WorkshopScenarios.All).Concat(SmallModScenarios.All))
         {
             if (args.Length > 0 && !name.Contains(args[0], StringComparison.OrdinalIgnoreCase)) continue;
 
