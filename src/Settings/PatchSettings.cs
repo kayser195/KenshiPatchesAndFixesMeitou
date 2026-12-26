@@ -37,16 +37,11 @@ public sealed class PatchSettings
     const string RuleGroup = "Race rules";
 
     /// <summary>
-    /// The sub-group of the small mods taken in whole (Fixed Farm Storage, Storage Amount Doubled, Cubic Cubes, Training Dummy (Attack Stat)
-    /// Tweak): each one's source toggle and its one heading, listed as the headings are (so under a preset the sub-group is not shown at all).
-    /// Only its label was renamed from "Storage and item mods": the settings' keys are the property names, so saved values still load.
-    /// </summary>
-    const string SmallGroup = "Small mods taken in whole";
-
-    /// <summary>
-    /// The sub-group of the 29 small mods merged whole in 0.2.0 (one row each: its source toggle; each has one heading, its title, with no toggle
-    /// of its own). Listed as the headings are (under Custom, or with Show all toggles on), like "Small mods taken in whole", so the page stays
-    /// short under a preset; the kinds and presets filter their sets as everyone else's.
+    /// The sub-group of the small mods merged whole: the four of 0.1.0 (Fixed Farm Storage, Storage Amount Doubled, Cubic Cubes, Training Dummy
+    /// (Attack Stat) Tweak: each a source toggle with its one heading under it) and the 29 of 0.2.0 (one source toggle each; their one heading
+    /// has no toggle). One group since 0.2.2 (it was "Small mods taken in whole" and "Small mods"; only the labels moved, the keys are the
+    /// property names, so saved values still load). Listed as the headings are (under Custom, or with Show all toggles on), so the page stays
+    /// short under a preset; each one's source toggle follows the presets by its kind (<see cref="SmallModKinds"/>, <see cref="Presets"/>).
     /// </summary>
     const string SmallModsGroup = "Small mods";
 
@@ -387,118 +382,24 @@ public sealed class PatchSettings
 
     #endregion
 
-    #region Small mods taken in whole
+    #region Small mods
+
+    // 0.2.2: the 0.1.0 group "Small mods taken in whole" and the 0.2.0 group "Small mods" merged into this one group: fixes first, then quality
+    // of life, then balance (SmallModKinds), each alphabetical by label; a 0.1.0 mod's heading row stays under its source row. Keys, types and
+    // defaults unchanged, so saved settings load as before.
 
     /// <summary>
     /// Whether Fixed Farm Storage's changes apply.
     /// </summary>
-    [Setting("Fixed Farm Storage", Hint = "Swifvente's mod, merged.", SubGroup = SmallGroup, VisibleWhen = nameof(Detail))]
+    [Setting("Fixed Farm Storage", Hint = "Swifvente's mod, merged.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
     public bool FarmStorage { get; set; } = true;
 
     /// <summary>
     /// Fixed Farm Storage: Farm storage sizes.
     /// </summary>
-    [Setting("Farm storage sizes", Hint = "Farms store what the largest farm yields (wheat 100, hemp 64...).", SubGroup = SmallGroup,
+    [Setting("Farm storage sizes", Hint = "Farms store what the largest farm yields (wheat 100, hemp 64...).", SubGroup = SmallModsGroup,
         VisibleWhen = nameof(FarmStorageShown))]
     public bool FarmStorageSizes { get; set; } = true;
-
-    /// <summary>
-    /// Whether Storage Amount Doubled's changes apply.
-    /// </summary>
-    [Setting("Storage Amount Doubled", Hint = "Ever's mod, merged.", SubGroup = SmallGroup, VisibleWhen = nameof(Detail))]
-    public bool StorageDoubled { get; set; } = true;
-
-    /// <summary>
-    /// Storage Amount Doubled: Storage amount doubled.
-    /// </summary>
-    [Setting("Storage amount doubled", Hint = "Twice the stacks in 68 storage buildings (on top of Forgotten Buildings).", SubGroup = SmallGroup,
-        VisibleWhen = nameof(StorageDoubledShown))]
-    public bool StorageAmountDoubled { get; set; } = true;
-
-    /// <summary>
-    /// Whether Cubic Cubes' change applies.
-    /// </summary>
-    [Setting("Cubic Cubes", Hint = "Nernbutt's Foodcubes³, merged (not its picture).", SubGroup = SmallGroup, VisibleWhen = nameof(Detail))]
-    public bool CubicCubes { get; set; } = true;
-
-    /// <summary>
-    /// Cubic Cubes: Foodcube size.
-    /// </summary>
-    [Setting("Foodcube size", Hint = "Foodcubes take 2x2 slots instead of 3x2.", SubGroup = SmallGroup, VisibleWhen = nameof(CubicCubesShown))]
-    public bool FoodcubeSize { get; set; } = true;
-
-    /// <summary>
-    /// Whether Training Dummy (Attack Stat) Tweak's changes apply.
-    /// </summary>
-    [Setting("Training Dummy (Attack Stat) Tweak", Hint = "Kotegiri's mod, merged.", SubGroup = SmallGroup, VisibleWhen = nameof(Detail))]
-    public bool TrainingDummy { get; set; } = true;
-
-    /// <summary>
-    /// Training Dummy (Attack Stat) Tweak: Training dummy levels (the mod's 3 melee dummies, and this mod's own sets giving the other training
-    /// buildings the same caps by tier).
-    /// </summary>
-    [Setting("Training dummy levels", Hint = "Every trainer's tiers I-III train to Max Skill Level 14 / 24 / 34 (was 5-10 / 10-20 / 15-30).",
-        SubGroup = SmallGroup,
-        VisibleWhen = nameof(TrainingDummyShown))]
-    public bool TrainingDummyLevels { get; set; } = true;
-
-    #endregion
-
-    #region Small mods
-
-    /// <summary>
-    /// #24 General Balance Fixes (Workshop 1630352599, data/generalbalance.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("General Balance Fixes", Hint = "Squads restock, bounties, animal drops, birds, hive blood, sounds (not its rain look). By FG.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool GeneralBalanceFixes { get; set; } = true;
-
-    /// <summary>
-    /// #22 Weak Enemies' Squads (Workshop 1607917594, data/weakenemies.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("Weak Enemies' Squads", Hint = "Adds weaker roaming squads to the world's spawn lists. By ( * ).", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool WeakEnemySquads { get; set; } = true;
-
-    /// <summary>
-    /// #18 Viable Hive Soldiers (Workshop 1529918442, data/hivesoldiers.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("Viable Hive Soldiers", Hint = "Hive soldier drones: better anatomy, dexterity, healing, weather immunity. By fettzwerg.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool ViableHiveSoldiers { get; set; } = true;
-
-    /// <summary>
-    /// #30 Vanilla Armor Colors (Workshop 3124062540, data/armorcolors.json): its changes, merged whole (quality of life).
-    /// </summary>
-    [Setting("Vanilla Armor Colors", Hint = "25 armours take dye colours instead of ignoring them. By SCARaw.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool VanillaArmorColors { get; set; } = true;
-
-    /// <summary>
-    /// #19 Military Crossbowmen (Workshop 1576572699, data/crossbowmen.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("Military Crossbowmen", Hint = "Crossbow soldiers in mercenary and army squads. By BLKCandy.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool MilitaryCrossbowmen { get; set; } = true;
-
-    /// <summary>
-    /// #3 Forgiving Toughness (Workshop 3193815751, data/forgivingtoughness.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("Forgiving Toughness", Hint = "Toughness's damage resistance range made more forgiving at low and high levels.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool ForgivingToughness { get; set; } = true;
-
-    /// <summary>
-    /// #1 Trade While Disguised (Workshop 3632920670, data/tradedisguised.json): its changes, merged whole (quality of life).
-    /// </summary>
-    [Setting("Trade While Disguised", Hint = "Traders still deal with you while you are disguised. By crunk aint dead.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool TradeWhileDisguised { get; set; } = true;
-
-    /// <summary>
-    /// #4 Stronger Unique Recruits (Workshop 3443328075, data/uniquerecruits.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("Stronger Unique Recruits", Hint = "Unique recruits get better stats; you need 2 cats on you to start their dialogue. By Garmagic.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool StrongerUniqueRecruits { get; set; } = true;
-
-    /// <summary>
-    /// #16 2x Gate Strength (Workshop 1709397606, data/strongergates.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("2x Gate Strength", Hint = "Defensive gates cost more materials and are twice as strong. By Copper.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool StrongerGates { get; set; } = true;
 
     /// <summary>
     /// #28 NPCs actually use their Splint Kits (Workshop 2914423253, data/splints.json): its changes, merged whole (fix).
@@ -507,34 +408,38 @@ public sealed class PatchSettings
     public bool SplintKits { get; set; } = true;
 
     /// <summary>
-    /// #11 Copper prices 50% lower (Workshop 3387620331, data/cheapcopper.json): its changes, merged whole (balance).
+    /// #25 Let's Talk (Workshop 1575316590, data/letstalk.json): its changes, merged whole (quality of life).
     /// </summary>
-    [Setting("Copper prices 50% lower", Hint = "Copper ore is worth half as much. By MandalfTheGreen.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool CheaperCopper { get; set; } = true;
+    [Setting("Let's Talk", Hint = "NPCs repeat their lines less often. By BLKCandy.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool LetsTalk { get; set; } = true;
 
     /// <summary>
-    /// #14 Sensible Slavers (Workshop 3033388232, data/sensibleslavers.json): its changes, merged whole (balance).
+    /// #30 Vanilla Armor Colors (Workshop 3124062540, data/armorcolors.json): its changes, merged whole (quality of life).
     /// </summary>
-    [Setting("Sensible Slavers", Hint = "Slave hunters' recapture dialogue makes more sense. By Don Fuego.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool SensibleSlavers { get; set; } = true;
+    [Setting("Vanilla Armor Colors", Hint = "25 armours take dye colours instead of ignoring them. By SCARaw.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool VanillaArmorColors { get; set; } = true;
 
     /// <summary>
-    /// #15 Prisoner Cages Now! (Workshop 2761238090, data/prisonercages.json): its changes, merged whole (quality of life).
+    /// #16 2x Gate Strength (Workshop 1709397606, data/strongergates.json): its changes, merged whole (balance).
     /// </summary>
-    [Setting("Prisoner Cages Now!", Hint = "Prisoner cages from the start, without the Imprisonment research. By NinjaBeest.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool PrisonerCages { get; set; } = true;
+    [Setting("2x Gate Strength", Hint = "Defensive gates cost more materials and are twice as strong. By Copper.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool StrongerGates { get; set; } = true;
 
     /// <summary>
-    /// #17 Plate Jackets are Equal (Workshop 3126362105, data/platejackets.json): its changes, merged whole (balance).
+    /// #21 Bigger mine storage (data/hardlabor.json, balance): the base game's three hand mining jobs (Ore mine, Stone mine, copper mine) hold 50
+    /// instead of 5 / 10, the storage of Hard labor uses strength (Workshop 1450242948, by lucidmadness). 0.2.3: that mod's Strength jobs are no
+    /// longer carried, so hand mining uses Labouring again; only its storage is. The key stays HardLaborStrength and the source "hardlabor" on
+    /// purpose: settings files saved by 0.2.2 and earlier keep their value (a player who had the old row off keeps the storage off, one who had it
+    /// on keeps it), and the presets, Custom and a troubleshooting run saved then read the same key.
     /// </summary>
-    [Setting("Plate Jackets are Equal", Hint = "White and black plate jackets get the better of each other's stats. By SCARaw.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool PlateJacketsEqual { get; set; } = true;
+    [Setting("Bigger mine storage", Hint = "Hand mines hold 50 instead of 5-10 (drills on the same jobs too). From Hard labor uses strength, by lucidmadness.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool HardLaborStrength { get; set; } = true;
 
     /// <summary>
-    /// #12 More Skeletons (Workshop 2915784847, data/moreskeletons.json): its changes, merged whole (balance).
+    /// #6 Complex AI - Anti-Assassinate (Workshop 3467763726, data/antiassassinate.json): its changes, merged whole (balance since 0.2.2, SmallModKinds; its data says fix).
     /// </summary>
-    [Setting("More Skeletons", Hint = "Recruitable skeletons more often in United Cities, Tech Hunter and Black Desert bars. By ShieldSnail.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool MoreSkeletons { get; set; } = true;
+    [Setting("Complex AI - Anti-Assassinate", Hint = "NPCs react to assassination attempts on them. By crunk aint dead.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool AntiAssassinate { get; set; } = true;
 
     /// <summary>
     /// #5 Complex AI - Anti-Sneak (Workshop 3466377079, data/antisneak.json): its changes, merged whole (balance).
@@ -543,16 +448,10 @@ public sealed class PatchSettings
     public bool AntiSneak { get; set; } = true;
 
     /// <summary>
-    /// #6 Complex AI - Anti-Assassinate (Workshop 3467763726, data/antiassassinate.json): its changes, merged whole (fix).
+    /// #11 Copper prices 50% lower (Workshop 3387620331, data/cheapcopper.json): its changes, merged whole (balance).
     /// </summary>
-    [Setting("Complex AI - Anti-Assassinate", Hint = "NPCs react to assassination attempts on them. By crunk aint dead.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool AntiAssassinate { get; set; } = true;
-
-    /// <summary>
-    /// #21 Hard labor uses strength (Workshop 1450242948, data/hardlabor.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("Hard labor uses strength", Hint = "Mines and resource rocks train Strength. By lucidmadness.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool HardLaborStrength { get; set; } = true;
+    [Setting("Copper prices 50% lower", Hint = "Copper ore is worth half as much. By MandalfTheGreen.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool CheaperCopper { get; set; } = true;
 
     /// <summary>
     /// #20 Crossbows are now FUN (Workshop 1354878627, data/funcrossbows.json): its changes, merged whole (balance).
@@ -561,28 +460,22 @@ public sealed class PatchSettings
     public bool FunCrossbows { get; set; } = true;
 
     /// <summary>
-    /// #9 Drinkable Water (Workshop 1707613827, data/drinkablewater.json): its changes, merged whole (quality of life).
+    /// Whether Cubic Cubes' change applies.
+    /// </summary>
+    [Setting("Cubic Cubes", Hint = "Nernbutt's Foodcubes³, merged (not its picture).", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool CubicCubes { get; set; } = true;
+
+    /// <summary>
+    /// Cubic Cubes: Foodcube size.
+    /// </summary>
+    [Setting("Foodcube size", Hint = "Foodcubes take 2x2 slots instead of 3x2.", SubGroup = SmallModsGroup, VisibleWhen = nameof(CubicCubesShown))]
+    public bool FoodcubeSize { get; set; } = true;
+
+    /// <summary>
+    /// #9 Drinkable Water (Workshop 1707613827, data/drinkablewater.json): its changes, merged whole (balance since 0.2.2, SmallModKinds; its data says quality of life).
     /// </summary>
     [Setting("Drinkable Water", Hint = "Water you can drink, with bigger water stores. By Freeasabird.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
     public bool DrinkableWater { get; set; } = true;
-
-    /// <summary>
-    /// #8 shoes become useful (Workshop 2717497633, data/usefulshoes.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("shoes become useful", Hint = "Boots and shoes give movement or combat speed and better coverage. By liu.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool UsefulShoes { get; set; } = true;
-
-    /// <summary>
-    /// #26 Enhanced Shopping Economy (Workshop 1581929438, data/shoppingecon.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("Enhanced Shopping Economy", Hint = "NPCs shop and earn wages; a barkeeper start (new game). By Travbro.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool ShoppingEconomy { get; set; } = true;
-
-    /// <summary>
-    /// #32 NPC Purchasing Power (Workshop 3317646548, data/purchasingpower.json): its changes, merged whole (balance).
-    /// </summary>
-    [Setting("NPC Purchasing Power", Hint = "Civilian NPCs keep enough money to keep buying at shops. By Gravenwitch.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool PurchasingPower { get; set; } = true;
 
     /// <summary>
     /// #10 Economy and Food Rebalance with More Regional Pricing (Workshop 3342955812, data/econfood.json): its changes, merged whole (balance).
@@ -591,16 +484,40 @@ public sealed class PatchSettings
     public bool EconomyFoodRebalance { get; set; } = true;
 
     /// <summary>
-    /// #7 Shops have more items (Lite) (Workshop 2207663571, data/shopsmoreitems.json): its changes, merged whole (balance).
+    /// #26 Enhanced Shopping Economy (Workshop 1581929438, data/shoppingecon.json): its changes, merged whole (balance).
     /// </summary>
-    [Setting("Shops have more items (Lite)", Hint = "Shops stock more kinds of items and have more money. By Dryhand.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool ShopsMoreItems { get; set; } = true;
+    [Setting("Enhanced Shopping Economy", Hint = "NPCs shop and earn wages; a barkeeper start (new game). By Travbro.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool ShoppingEconomy { get; set; } = true;
 
     /// <summary>
-    /// #31 Pocket Change 3.0 (Workshop 2773013218, data/pocketchange.json): its changes, merged whole (balance).
+    /// #3 Forgiving Toughness (Workshop 3193815751, data/forgivingtoughness.json): its changes, merged whole (balance).
     /// </summary>
-    [Setting("Pocket Change 3.0", Hint = "More NPCs carry some cats and small items to loot. By Huerta.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool PocketChange { get; set; } = true;
+    [Setting("Forgiving Toughness", Hint = "Toughness's damage resistance range made more forgiving at low and high levels.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool ForgivingToughness { get; set; } = true;
+
+    /// <summary>
+    /// #24 General Balance Fixes (Workshop 1630352599, data/generalbalance.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("General Balance Fixes", Hint = "Squads restock, bounties, animal drops, birds, hive blood, sounds (not its rain look). By FG.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool GeneralBalanceFixes { get; set; } = true;
+
+    /// <summary>
+    /// #19 Military Crossbowmen (Workshop 1576572699, data/crossbowmen.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("Military Crossbowmen", Hint = "Crossbow soldiers in mercenary and army squads. By BLKCandy.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool MilitaryCrossbowmen { get; set; } = true;
+
+    /// <summary>
+    /// #12 More Skeletons (Workshop 2915784847, data/moreskeletons.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("More Skeletons", Hint = "Recruitable skeletons more often in United Cities, Tech Hunter and Black Desert bars. By ShieldSnail.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool MoreSkeletons { get; set; } = true;
+
+    /// <summary>
+    /// #32 NPC Purchasing Power (Workshop 3317646548, data/purchasingpower.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("NPC Purchasing Power", Hint = "Civilian NPCs keep enough money to keep buying at shops. By Gravenwitch.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool PurchasingPower { get; set; } = true;
 
     /// <summary>
     /// #13 NPCs Have Skeleton Repair Kits (Workshop 1785085767, data/skeletonkits.json): its changes, merged whole (balance).
@@ -609,16 +526,97 @@ public sealed class PatchSettings
     public bool SkeletonRepairKits { get; set; } = true;
 
     /// <summary>
-    /// #25 Let's Talk (Workshop 1575316590, data/letstalk.json): its changes, merged whole (quality of life).
+    /// #17 Plate Jackets are Equal (Workshop 3126362105, data/platejackets.json): its changes, merged whole (balance).
     /// </summary>
-    [Setting("Let's Talk", Hint = "NPCs repeat their lines less often. By BLKCandy.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
-    public bool LetsTalk { get; set; } = true;
+    [Setting("Plate Jackets are Equal", Hint = "White and black plate jackets get the better of each other's stats. By SCARaw.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool PlateJacketsEqual { get; set; } = true;
+
+    /// <summary>
+    /// #31 Pocket Change 3.0 (Workshop 2773013218, data/pocketchange.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("Pocket Change 3.0", Hint = "More NPCs carry some cats and small items to loot. By Huerta.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool PocketChange { get; set; } = true;
+
+    /// <summary>
+    /// #15 Prisoner Cages Now! (Workshop 2761238090, data/prisonercages.json): its changes, merged whole (balance since 0.2.2, SmallModKinds; its data says quality of life).
+    /// </summary>
+    [Setting("Prisoner Cages Now!", Hint = "Prisoner cages from the start, without the Imprisonment research. By NinjaBeest.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool PrisonerCages { get; set; } = true;
 
     /// <summary>
     /// #23 Profitable Slavery (Workshop 1621026948, data/profitableslavery.json): its changes, merged whole (balance).
     /// </summary>
     [Setting("Profitable Slavery", Hint = "Slaves sell for more; slaver shops and a slaver start (new game). By Semmy.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
     public bool ProfitableSlavery { get; set; } = true;
+
+    /// <summary>
+    /// #14 Sensible Slavers (Workshop 3033388232, data/sensibleslavers.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("Sensible Slavers", Hint = "Slave hunters' recapture dialogue makes more sense. By Don Fuego.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool SensibleSlavers { get; set; } = true;
+
+    /// <summary>
+    /// #8 shoes become useful (Workshop 2717497633, data/usefulshoes.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("shoes become useful", Hint = "Boots and shoes give movement or combat speed and better coverage. By liu.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool UsefulShoes { get; set; } = true;
+
+    /// <summary>
+    /// #7 Shops have more items (Lite) (Workshop 2207663571, data/shopsmoreitems.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("Shops have more items (Lite)", Hint = "Shops stock more kinds of items and have more money. By Dryhand.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool ShopsMoreItems { get; set; } = true;
+
+    /// <summary>
+    /// Whether Storage Amount Doubled's changes apply.
+    /// </summary>
+    [Setting("Storage Amount Doubled", Hint = "Ever's mod, merged.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool StorageDoubled { get; set; } = true;
+
+    /// <summary>
+    /// Storage Amount Doubled: Storage amount doubled.
+    /// </summary>
+    [Setting("Storage amount doubled", Hint = "Twice the stacks in 68 storage buildings (on top of Forgotten Buildings).", SubGroup = SmallModsGroup,
+        VisibleWhen = nameof(StorageDoubledShown))]
+    public bool StorageAmountDoubled { get; set; } = true;
+
+    /// <summary>
+    /// #4 Stronger Unique Recruits (Workshop 3443328075, data/uniquerecruits.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("Stronger Unique Recruits", Hint = "Unique recruits get better stats; you need 2 cats on you to start their dialogue. By Garmagic.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool StrongerUniqueRecruits { get; set; } = true;
+
+    /// <summary>
+    /// #1 Trade While Disguised (Workshop 3632920670, data/tradedisguised.json): its changes, merged whole (balance since 0.2.2, SmallModKinds; its data says quality of life).
+    /// </summary>
+    [Setting("Trade While Disguised", Hint = "Traders still deal with you while you are disguised. By crunk aint dead.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool TradeWhileDisguised { get; set; } = true;
+
+    /// <summary>
+    /// Whether Training Dummy (Attack Stat) Tweak's changes apply.
+    /// </summary>
+    [Setting("Training Dummy (Attack Stat) Tweak", Hint = "Kotegiri's mod, merged.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool TrainingDummy { get; set; } = true;
+
+    /// <summary>
+    /// Training Dummy (Attack Stat) Tweak: Training dummy levels (the mod's 3 melee dummies, and this mod's own sets giving the other training
+    /// buildings the same caps by tier).
+    /// </summary>
+    [Setting("Training dummy levels", Hint = "Every trainer's tiers I-III train to Max Skill Level 14 / 24 / 34 (was 5-10 / 10-20 / 15-30).",
+        SubGroup = SmallModsGroup, VisibleWhen = nameof(TrainingDummyShown))]
+    public bool TrainingDummyLevels { get; set; } = true;
+
+    /// <summary>
+    /// #18 Viable Hive Soldiers (Workshop 1529918442, data/hivesoldiers.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("Viable Hive Soldiers", Hint = "Hive soldier drones: better anatomy, dexterity, healing, weather immunity. By fettzwerg.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool ViableHiveSoldiers { get; set; } = true;
+
+    /// <summary>
+    /// #22 Weak Enemies' Squads (Workshop 1607917594, data/weakenemies.json): its changes, merged whole (balance).
+    /// </summary>
+    [Setting("Weak Enemies' Squads", Hint = "Adds weaker roaming squads to the world's spawn lists. By ( * ).", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool WeakEnemySquads { get; set; } = true;
 
     #endregion
 
@@ -863,37 +861,6 @@ public sealed class PatchSettings
     static readonly (string Key, string Name)[] SourceNames =
     [
         (nameof(Upk), "UPK"), (nameof(Shidan), "Shidan"), (nameof(Crunk), "Crunk"), (nameof(Meitou), "own fixes"), (nameof(RaceRules), "race rules"),
-        (nameof(FarmStorage), "Fixed Farm Storage"), (nameof(StorageDoubled), "Storage Amount Doubled"), (nameof(CubicCubes), "Cubic Cubes"),
-        (nameof(TrainingDummy), "Training Dummy (Attack Stat) Tweak"),
-        (nameof(GeneralBalanceFixes), "General Balance Fixes"),
-        (nameof(WeakEnemySquads), "Weak Enemies' Squads"),
-        (nameof(ViableHiveSoldiers), "Viable Hive Soldiers"),
-        (nameof(VanillaArmorColors), "Vanilla Armor Colors"),
-        (nameof(MilitaryCrossbowmen), "Military Crossbowmen"),
-        (nameof(ForgivingToughness), "Forgiving Toughness"),
-        (nameof(TradeWhileDisguised), "Trade While Disguised"),
-        (nameof(StrongerUniqueRecruits), "Stronger Unique Recruits"),
-        (nameof(StrongerGates), "2x Gate Strength"),
-        (nameof(SplintKits), "NPCs actually use their Splint Kits"),
-        (nameof(CheaperCopper), "Copper prices 50% lower"),
-        (nameof(SensibleSlavers), "Sensible Slavers"),
-        (nameof(PrisonerCages), "Prisoner Cages Now!"),
-        (nameof(PlateJacketsEqual), "Plate Jackets are Equal"),
-        (nameof(MoreSkeletons), "More Skeletons"),
-        (nameof(AntiSneak), "Complex AI - Anti-Sneak"),
-        (nameof(AntiAssassinate), "Complex AI - Anti-Assassinate"),
-        (nameof(HardLaborStrength), "Hard labor uses strength"),
-        (nameof(FunCrossbows), "Crossbows are now FUN"),
-        (nameof(DrinkableWater), "Drinkable Water"),
-        (nameof(UsefulShoes), "shoes become useful"),
-        (nameof(ShoppingEconomy), "Enhanced Shopping Economy"),
-        (nameof(PurchasingPower), "NPC Purchasing Power"),
-        (nameof(EconomyFoodRebalance), "Economy and Food Rebalance with More Regional Pricing"),
-        (nameof(ShopsMoreItems), "Shops have more items (Lite)"),
-        (nameof(PocketChange), "Pocket Change 3.0"),
-        (nameof(SkeletonRepairKits), "NPCs Have Skeleton Repair Kits"),
-        (nameof(LetsTalk), "Let's Talk"),
-        (nameof(ProfitableSlavery), "Profitable Slavery"),
         (nameof(LongerContracts), "longer contracts"),
     ];
 
@@ -904,13 +871,14 @@ public sealed class PatchSettings
         [(nameof(Fixes), "fixes"), (nameof(Balance), "balance"), (nameof(QualityOfLife), "quality of life")];
 
     /// <summary>
-    /// The <see cref="InForce"/> line: the preset, then <see cref="Toggled"/>. For example "Fixes only: all sources; fixes; 26 of 37 headings on;
-    /// NPC gear off."
+    /// The <see cref="InForce"/> line: the preset, then <see cref="Toggled"/>. For example "Fixes only: all sources but longer contracts; fixes;
+    /// 26 of 40 headings on; 2 of 33 small mods on; NPC gear off."
     /// </summary>
     public string Summary() => $"{Preset}: {Toggled()}";
 
     /// <summary>
-    /// The sources and kinds on, how many headings are on, and the NPC gear.
+    /// The sources and kinds on, how many headings are on, how many of the small mods (<see cref="SmallModKinds"/>; counted, not named, since
+    /// the presets switch them by kind) and the NPC gear.
     /// </summary>
     public string Toggled()
     {
@@ -920,7 +888,9 @@ public sealed class PatchSettings
         string kindText = kinds.Count == KindNames.Length ? "all kinds" : kinds.Count == 0 ? "no kind" : string.Join(", ", kinds);
         var headings = Toggles.Where(t => t.Scope == ToggleScope.Heading && t.Key != nameof(ShidanNpcGear)).ToList();
         int on = headings.Count(t => Get(t.Key));
-        return $"{sources}; {kindText}; {on} of {headings.Count} headings on; NPC gear {(ShidanNpcGear ? "on" : "off")}.";
+        int small = SmallModKinds.Keys.Count(Get);
+        return $"{sources}; {kindText}; {on} of {headings.Count} headings on; {small} of {SmallModKinds.Keys.Count} small mods on; "
+            + $"NPC gear {(ShidanNpcGear ? "on" : "off")}.";
     }
 
     #endregion
@@ -997,6 +967,7 @@ public sealed class PatchSettings
         new(nameof(MoreSkeletons), ToggleScope.Source, "moreskeletons", ""),
         new(nameof(AntiSneak), ToggleScope.Source, "antisneak", ""),
         new(nameof(AntiAssassinate), ToggleScope.Source, "antiassassinate", ""),
+        // 0.2.3: now "Bigger mine storage"; key and source kept so saved settings keep their value.
         new(nameof(HardLaborStrength), ToggleScope.Source, "hardlabor", ""),
         new(nameof(FunCrossbows), ToggleScope.Source, "funcrossbows", ""),
         new(nameof(DrinkableWater), ToggleScope.Source, "drinkablewater", ""),
@@ -1039,6 +1010,11 @@ public sealed class PatchSettings
     /// The key of the toggle of <paramref name="source"/>'s heading <paramref name="category"/>, or null when it has none.
     /// </summary>
     public static string? HeadingKey(string source, string category) => KeyOf.GetValueOrDefault((ToggleScope.Heading, source, category));
+
+    /// <summary>
+    /// The key of the toggle of <paramref name="source"/>, or null when it has none.
+    /// </summary>
+    public static string? SourceKey(string source) => KeyOf.GetValueOrDefault((ToggleScope.Source, source, ""));
 
     /// <summary>
     /// Whether <paramref name="source"/> is on; null for a source without a toggle.

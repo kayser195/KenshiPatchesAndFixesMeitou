@@ -19,7 +19,7 @@ be read when this list was made, so a page may say more. Permission to share the
 | Cubic Cubes ("Foodcubes³"): its records; its picture is not shipped (this mod cuts its own 2x2 picture from the game's `Foodcube.png`) | Nernbutt | [1660366171](https://steamcommunity.com/sharedfiles/filedetails/?id=1660366171) | not yet asked |
 | Training Dummy (Attack Stat) Tweak: the idea and the records (the values used are this mod's own) | Kotegiri | [807715809](https://steamcommunity.com/sharedfiles/filedetails/?id=807715809) | not yet asked |
 
-## The 29 small mods merged whole (0.2.0)
+## The small mods (0.2.0): 28 merged whole, one in part
 
 Each is one data file (`data/<key>.json`) and one settings row under "Small mods". The numbers are those of the design report.
 
@@ -44,7 +44,7 @@ Each is one data file (`data/<key>.json`) and one settings row under "Small mods
 | 18 | Viable Hive Soldiers (`Viable Hive Soldier Drone.mod`) | fettzwerg | [1529918442](https://steamcommunity.com/sharedfiles/filedetails/?id=1529918442) | none | none found in its `.mod` header | not yet asked |
 | 19 | Military Crossbowmen (`Military Crossbowmen.mod`) | BLKCandy | [1576572699](https://steamcommunity.com/sharedfiles/filedetails/?id=1576572699) | none | none found in its `.mod` header | not yet asked |
 | 20 | Crossbows are now FUN (`Crossbows are more interesting.mod`) | Shahryar Saqib | [1354878627](https://steamcommunity.com/sharedfiles/filedetails/?id=1354878627) | none | none found in its `.mod` header | not yet asked |
-| 21 | Hard labor uses strength (`Hard labor uses strength.mod`) | lucidmadness | [1450242948](https://steamcommunity.com/sharedfiles/filedetails/?id=1450242948) | none | none found in its `.mod` header | not yet asked |
+| 21 | Hard labor uses strength (`Hard labor uses strength.mod`): since 0.2.3 only its mine storage (50) is carried, as "Bigger mine storage"; its Strength jobs are not | lucidmadness | [1450242948](https://steamcommunity.com/sharedfiles/filedetails/?id=1450242948) | none | none found in its `.mod` header | not yet asked |
 | 22 | Weak Enemies' Squads (`WeakEnemiesSquads.mod`) | ( \* ) | [1607917594](https://steamcommunity.com/sharedfiles/filedetails/?id=1607917594) | none | none found in its `.mod` header | not yet asked |
 | 23 | Profitable Slavery (`Profitable Slavery.mod`) | Semmy | [1621026948](https://steamcommunity.com/sharedfiles/filedetails/?id=1621026948) | none | none found in its `.mod` header | not yet asked |
 | 24 | General Balance Fixes (`General Balance Fixes.mod`) | FG | [1630352599](https://steamcommunity.com/sharedfiles/filedetails/?id=1630352599) | none | none found in its `.mod` header | not yet asked |

@@ -7,7 +7,8 @@ namespace KenshiPatchesAndFixesMeitou.Engine;
 /// <summary>
 /// The mod folder's data: <c>data/*.json</c> (one per source) and <c>conflicts.json</c>. A file that is missing a part, of another format or that
 /// does not parse is logged and left out; the rest still load. The race rules follow the sources as a data file of their own
-/// (<see cref="RuleSets"/>), built in code.
+/// (<see cref="RuleSets"/>), built in code. Since 0.2.2 each small mod's sets take that mod's kind from <see cref="Settings.SmallModKinds"/>
+/// as they load (four small mods' data files give another kind; the data is not regenerated for it).
 /// </summary>
 public sealed class DataFiles
 {
@@ -53,6 +54,7 @@ public sealed class DataFiles
 
         files.Sources.RemoveAll(f => f.Source == RuleSets.Source);
         files.Sources.Sort((a, b) => Rank(a.Source).CompareTo(Rank(b.Source)));
+        Settings.SmallModKinds.Apply(files.Sources);
         files.Sources.Add(RuleSets.File(files.Sources));
         files.Conflicts = Read<ConflictFile>(Path.Combine(folder, "conflicts.json"), log) ?? new ConflictFile();
         return files;

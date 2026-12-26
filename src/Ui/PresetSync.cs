@@ -15,11 +15,24 @@ public sealed class PresetSync(PatchSettings settings, Presets presets, SettingW
     const string Restart = " Takes effect at the next game start.";
 
     /// <summary>
-    /// Makes the preset Custom when the saved toggles no longer match it (saved before presets existed, or the file edited).
+    /// Makes the preset Custom when the saved toggles no longer match it (saved before presets existed, or the file edited). A preset saved by
+    /// 0.2.1 or earlier, whose toggles hold that version's values (every source row on), is the player's choice of preset: its toggles are set
+    /// to the preset's values now (the small mods' rows by kind) and it stays that preset. That changes nothing applied: a small mod's row the
+    /// preset turns off holds only sets of a kind the preset's kind toggles already turned off. Custom is never touched.
     /// </summary>
     public void Reconcile()
     {
         if (settings.Preset == Presets.Custom || presets.Matches(settings, settings.Preset)) return;
+
+        if (presets.MatchesEarlier(settings, settings.Preset))
+        {
+            string preset = settings.Preset;
+            writer.Quietly(() =>
+            {
+                foreach (var toggle in PatchSettings.Toggles) writer.Set(toggle.Key, presets.Value(toggle, preset));
+            });
+            return;
+        }
 
         writer.Quietly(() => writer.Set(nameof(PatchSettings.Preset), Presets.Custom));
     }

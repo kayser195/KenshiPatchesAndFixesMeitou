@@ -11,7 +11,7 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- The installed release the tool runs against; override with -p:MeitouGameDir=... -->
-    <MeitouGameDir Condition="'$(MeitouGameDir)' == ''">$(HOME)/.local/share/Meitou/versions/0.33.0</MeitouGameDir>
+    <MeitouGameDir Condition="'$(MeitouGameDir)' == ''">$(HOME)/.local/share/Meitou/versions/0.49.1</MeitouGameDir>
   </PropertyGroup>
 
   <ItemGroup>

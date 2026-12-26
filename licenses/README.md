@@ -19,7 +19,7 @@ permission (or the mod's licence) here as a text file once given, as MeitouPathf
 | Cubic Cubes (Workshop title "Foodcubes³"); its picture is not shipped (this mod cuts its own from the game's `Foodcube.png`) | Nernbutt | [1660366171](https://steamcommunity.com/sharedfiles/filedetails/?id=1660366171) | not yet asked |
 | Training Dummy (Attack Stat) Tweak: the idea and the records (the values used are this mod's own) | Kotegiri | [807715809](https://steamcommunity.com/sharedfiles/filedetails/?id=807715809) | not yet asked |
 
-| The 29 small mods merged whole in 0.2.0 (General Balance Fixes … Profitable Slavery), each listed with its author, Workshop link, credit lines and the permission its file states | see [`CREDITS.md`](CREDITS.md) | | not yet asked (all 29) |
+| The 29 small mods of 0.2.0 (General Balance Fixes … Profitable Slavery; since 0.2.3, 28 merged whole and Hard labor uses strength's mine storage only), each listed with its author, Workshop link, credit lines and the permission its file states | see [`CREDITS.md`](CREDITS.md) | | not yet asked (all 29) |
 
 Ask about the mods each compilation bundles as well. More Mercenary Contract Options, Fixing Clipping Issues and Minor Mesh Fixes are not
 merged (see `CREDITS.md`); the longer mercenary contracts are this mod's own work, from the base game's data alone. Since 0.2.1, Shidan's

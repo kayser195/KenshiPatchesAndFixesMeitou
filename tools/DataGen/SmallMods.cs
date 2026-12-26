@@ -110,7 +110,7 @@ static class SmallMods
         new(6, "antiassassinate", "Complex AI - Anti-Assassinate", "crunk aint dead", "3467763726", "CAI Anti-Assassinate.mod", Kinds.Fix,
             "NPCs react to assassination attempts on them."),
         new(21, "hardlabor", "Hard labor uses strength", "lucidmadness", "1450242948", "Hard labor uses strength.mod", Kinds.Balance,
-            "Mines and resource rocks train Strength."),
+            "Hand mines hold 50 instead of 5-10 (drills on the same jobs too)."),
         new(20, "funcrossbows", "Crossbows are now FUN", "Shahryar Saqib", "1354878627", "Crossbows are more interesting.mod", Kinds.Balance,
             "Crossbow range, accuracy and damage reworked."),
         new(9, "drinkablewater", "Drinkable Water", "Freeasabird", "1707613827", "Drinkable Water.mod", Kinds.Qol,

@@ -19,7 +19,8 @@ public sealed class OriginalMods
 
     /// <summary>
     /// The small mods taken in whole: file name, and the source and heading toggles under which this mod makes their changes (the 0.2.0 small
-    /// mods have a source toggle only).
+    /// mods have a source toggle only). Not Hard labor uses strength.mod (0.2.3): this mod carries only its storage, on the base game's jobs, so
+    /// that mod still makes its own Strength jobs and may stay enabled.
     /// </summary>
     public static readonly (string File, string Source, string? Heading)[] Merged =
     [
@@ -44,7 +45,6 @@ public sealed class OriginalMods
         ("More skeletons in bars.mod", nameof(PatchSettings.MoreSkeletons), null),
         ("CAI Anti-Sneak.mod", nameof(PatchSettings.AntiSneak), null),
         ("CAI Anti-Assassinate.mod", nameof(PatchSettings.AntiAssassinate), null),
-        ("Hard labor uses strength.mod", nameof(PatchSettings.HardLaborStrength), null),
         ("Crossbows are more interesting.mod", nameof(PatchSettings.FunCrossbows), null),
         ("Drinkable Water.mod", nameof(PatchSettings.DrinkableWater), null),
         ("shoes become useful.mod", nameof(PatchSettings.UsefulShoes), null),

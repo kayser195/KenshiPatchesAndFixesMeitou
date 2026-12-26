@@ -1,6 +1,6 @@
 # Kenshi Patches and Fixes Meitou
 
-A code mod for [MeitouClient](https://github.com/VlcekM/MeitouClient) (the Kenshi client port, 0.33.0 or later) that merges several Kenshi fix and tweak mods
+A code mod for [MeitouClient](https://github.com/VlcekM/MeitouClient) (the Kenshi client port, 0.49.1 or later) that merges several Kenshi fix and tweak mods
 into one, with no conflicts between them, and lets you turn each part on or off in game. Published on the Steam Workshop as item
 [3858034539](https://steamcommunity.com/sharedfiles/filedetails/?id=3858034539).
 
@@ -23,8 +23,10 @@ Fixes and tweaks from three large compilations, plus small mods taken in whole, 
 | Training Dummy (Attack Stat) Tweak | Kotegiri | [807715809](https://steamcommunity.com/sharedfiles/filedetails/?id=807715809) |
 | Guards Give a Shit (AI Enhancement Mod), `GuardsGiveAShit.mod` | Kindrad | read from your install when present |
 
-Since 0.2.0, 29 more small mods, merged whole, each one data file (`data/<key>.json`) and one row under "Small mods", in the order they
-load (their conflicts with the rest of the data, and with other mods you may have, are decided in `tools/DataGen/SmallMods.cs`):
+Since 0.2.0, more small mods, each one data file (`data/<key>.json`) and one row under "Small mods": 28 merged whole, and since 0.2.3 one
+(Hard labor uses strength) carried for its mine storage only. Listed here in the order they load (their conflicts with the rest of the data, and with other mods you may have, are decided in `tools/DataGen/SmallMods.cs`).
+The kind is the one the mod uses since 0.2.2 (`src/Settings/SmallModKinds.cs`); four data files still say otherwise and are overridden when
+they load: Complex AI - Anti-Assassinate (data: fix), Trade While Disguised, Prisoner Cages Now! and Drinkable Water (data: quality of life):
 
 | Mod | Author | Workshop | Kind |
 |---|---|---|---|
@@ -34,20 +36,20 @@ load (their conflicts with the rest of the data, and with other mods you may hav
 | Vanilla Armor Colors | SCARaw | [3124062540](https://steamcommunity.com/sharedfiles/filedetails/?id=3124062540) | quality of life |
 | Military Crossbowmen | BLKCandy | [1576572699](https://steamcommunity.com/sharedfiles/filedetails/?id=1576572699) | balance |
 | Forgiving Toughness | (not named in its file) | [3193815751](https://steamcommunity.com/sharedfiles/filedetails/?id=3193815751) | balance |
-| Trade While Disguised | crunk aint dead | [3632920670](https://steamcommunity.com/sharedfiles/filedetails/?id=3632920670) | quality of life |
+| Trade While Disguised | crunk aint dead | [3632920670](https://steamcommunity.com/sharedfiles/filedetails/?id=3632920670) | balance (0.2.2) |
 | Stronger Unique Recruits | Garmagic | [3443328075](https://steamcommunity.com/sharedfiles/filedetails/?id=3443328075) | balance |
 | 2x Gate Strength | Copper | [1709397606](https://steamcommunity.com/sharedfiles/filedetails/?id=1709397606) | balance |
 | NPCs actually use their Splint Kits | FrankieWuzHere | [2914423253](https://steamcommunity.com/sharedfiles/filedetails/?id=2914423253) | fix |
 | Copper prices 50% lower | MandalfTheGreen | [3387620331](https://steamcommunity.com/sharedfiles/filedetails/?id=3387620331) | balance |
 | Sensible Slavers | Don Fuego | [3033388232](https://steamcommunity.com/sharedfiles/filedetails/?id=3033388232) | balance |
-| Prisoner Cages Now! | NinjaBeest | [2761238090](https://steamcommunity.com/sharedfiles/filedetails/?id=2761238090) | quality of life |
+| Prisoner Cages Now! | NinjaBeest | [2761238090](https://steamcommunity.com/sharedfiles/filedetails/?id=2761238090) | balance (0.2.2) |
 | Plate Jackets are Equal | SCARaw | [3126362105](https://steamcommunity.com/sharedfiles/filedetails/?id=3126362105) | balance |
 | More Skeletons | ShieldSnail | [2915784847](https://steamcommunity.com/sharedfiles/filedetails/?id=2915784847) | balance |
 | Complex AI - Anti-Sneak | crunk aint dead | [3466377079](https://steamcommunity.com/sharedfiles/filedetails/?id=3466377079) | balance |
-| Complex AI - Anti-Assassinate | crunk aint dead | [3467763726](https://steamcommunity.com/sharedfiles/filedetails/?id=3467763726) | fix |
-| Hard labor uses strength | lucidmadness | [1450242948](https://steamcommunity.com/sharedfiles/filedetails/?id=1450242948) | balance |
+| Complex AI - Anti-Assassinate | crunk aint dead | [3467763726](https://steamcommunity.com/sharedfiles/filedetails/?id=3467763726) | balance (0.2.2) |
+| Hard labor uses strength: **its mine storage only** (0.2.3), row "Bigger mine storage" | lucidmadness | [1450242948](https://steamcommunity.com/sharedfiles/filedetails/?id=1450242948) | balance |
 | Crossbows are now FUN | Shahryar Saqib | [1354878627](https://steamcommunity.com/sharedfiles/filedetails/?id=1354878627) | balance |
-| Drinkable Water | Freeasabird | [1707613827](https://steamcommunity.com/sharedfiles/filedetails/?id=1707613827) | quality of life |
+| Drinkable Water | Freeasabird | [1707613827](https://steamcommunity.com/sharedfiles/filedetails/?id=1707613827) | balance (0.2.2) |
 | shoes become useful | liu | [2717497633](https://steamcommunity.com/sharedfiles/filedetails/?id=2717497633) | balance |
 | Enhanced Shopping Economy | Travbro | [1581929438](https://steamcommunity.com/sharedfiles/filedetails/?id=1581929438) | balance |
 | NPC Purchasing Power | Gravenwitch | [3317646548](https://steamcommunity.com/sharedfiles/filedetails/?id=3317646548) | balance |
@@ -89,7 +91,19 @@ at 1,000 or 1,500), written from the base game's data alone (`tools/DataGen/Cont
 
 The settings page has a **preset** (Fixes only, Balanced, Everything or Custom) and one row per source. Each change set has a kind (fix,
 quality of life or balance) and a heading; a set applies only while its source, kind and heading are all on. Fixes only turns on fixes,
-Balanced adds quality of life, Everything turns on all. Under Custom (or with **Show all toggles**) every kind and heading toggle is listed.
+Balanced adds quality of life, Everything turns on all. A preset turns on each heading and each source row that holds a change of a kind it
+keeps (Shidan's NPC gear is off in Fixes only and Balanced): the three compilations, this mod's own fixes and the race rules hold fixes and
+stay on in every preset; each small mod has one kind, so its row follows it:
+
+| Small mods (one "Small mods" group since 0.2.2) | Kind | Fixes only | Balanced | Everything |
+|---|---|---|---|---|
+| Fixed Farm Storage, NPCs actually use their Splint Kits | fix | on | on | on |
+| Let's Talk, Vanilla Armor Colors | quality of life | off | on | on |
+| the other 29: 2x Gate Strength, Bigger mine storage, both Complex AI mods, Copper prices 50% lower, Crossbows are now FUN, Cubic Cubes, Drinkable Water, Economy and Food Rebalance, Enhanced Shopping Economy, Forgiving Toughness, General Balance Fixes, Military Crossbowmen, More Skeletons, NPC Purchasing Power, NPCs Have Skeleton Repair Kits, Plate Jackets are Equal, Pocket Change 3.0, Prisoner Cages Now!, Profitable Slavery, Sensible Slavers, shoes become useful, Shops have more items (Lite), Storage Amount Doubled, Stronger Unique Recruits, Trade While Disguised, Training Dummy (Attack Stat) Tweak, Viable Hive Soldiers, Weak Enemies' Squads | balance | off | off | on |
+
+The longer mercenary contracts (quality of life) are off in Fixes only. A preset sets the toggles only when you pick it; Custom keeps your
+own toggles as they are, and a hand change makes the preset Custom. Under Custom (or with **Show all toggles**) every kind and heading
+toggle, and the Small mods group, is listed.
 An **In force** line sums up what is on, and a **Warning** line names any original mod still enabled. Changes take effect at the next start.
 
 ### Troubleshooting helper
@@ -101,14 +115,14 @@ the log. Its state survives restarts.
 
 ## Requirements
 
-- Kenshi, with MeitouClient 0.33.0 or later (code-mod API 9).
-- The .NET 11 SDK. The `Meitou.References` 0.33.0 package is restored by the build; the tests and tools also load the game's assemblies
-  from an installed MeitouClient release.
+- Kenshi, with MeitouClient 0.49.1 or later (code-mod API 9).
+- The .NET 11 SDK. The build compiles against the `Meitou.References` 0.33.0 package (the newest published; only public API the mod still
+  uses in 0.49.1); the tests and tools load the game's assemblies from an installed MeitouClient release, by default 0.49.1.
 - To generate the data: the original mods, from the Steam Workshop (subscribe to each one above).
 
 ## Generating the data
 
-1. **Get the original mods.** Subscribe to them on the Workshop. DataGen reads the small mods (the 29 of 0.2.0 included) from Steam's Workshop folder
+1. **Get the original mods.** Subscribe to them on the Workshop. DataGen reads the small mods (those of 0.2.0 included; `data/hardlabor.json` is hand-written since 0.2.3 and carried as is) from Steam's Workshop folder
    (`steamapps/workshop/content/233860/<id>/`, found from the Kenshi path), and the three compilations from folders next to this project
    (`../Unofficial Patches for Kenshi/`, `../Shidan's Tweaks & Fixes/`, `../CrunkTweakCompilation/`: copy their Workshop folders there,
    or pass `--sources <folder>`).
@@ -154,7 +168,7 @@ of the Workshop copy of item 3858034539, and the build stops if the project's `.
 |---|---|
 | `_KenshiPatchesAndFixesMeitou.info` | `<id>3858034539</id>`, `<mod>KenshiPatchesAndFixesMeitou</mod>`, title and tag |
 | `_KenshiPatchesAndFixesMeitou.img` | the Workshop picture |
-| `KenshiPatchesAndFixesMeitou.mod` | FCS type 17, 0 records, author, Workshop description (at most 7,700 bytes: the build checks it) and the version (header, now 3) |
+| `KenshiPatchesAndFixesMeitou.mod` | FCS type 17, 0 records, author, Workshop description (at most 7,700 bytes: the build checks it) and the version (header, now 6) |
 | `KenshiPatchesAndFixesMeitou.dll`, `meitou.json`, `data/`, `conflicts.json`, `icons/`, `licenses/` | the mod itself |
 
 The folder, the `.mod`, the `.info`'s `<mod>` and the `_<name>.info` / `_<name>.img` names must all be `KenshiPatchesAndFixesMeitou`.
@@ -179,7 +193,7 @@ To update:
    root so the next build carries them. A rebuild copies them to the output only when the project's copy is newer, so a newer file FCS saved
    in the output folder is not replaced either.
 
-The `.info`'s title reads "Kenshi Pathces and Fixes Meitou", as on the Workshop item; fix it in FCS if you want, then copy the file back.
+The `.info`'s title reads "Kenshi Patches and Fixes Meitou", as on the Workshop item.
 
 ## Folder structure
 
@@ -196,6 +210,22 @@ left-out-assets.md, reports/, icons/
 
 ## Changes
 
+- **0.2.3:** "Hard labor uses strength" is removed: hand mining uses Labouring again, with the base game's hunger (1.2), and the 14 mines
+  and rocks it moved stay on the base game's jobs. Only its bigger storage is kept, as its own row **Bigger mine storage** (Small mods,
+  balance: on in Everything, off in Fixes only and Balanced): the base game's three hand mining jobs (Ore mine, Stone mine, copper mine) hold
+  50 instead of 5 / 10. The game reads a mine's output storage from its job, not its building, so every building on those jobs gets it,
+  including the drills that share them (Ore Drill I-III, Copper Ore Drill I-III) and Forgotten Buildings' old stone and quarry mines. Like
+  every change, it applies only while the job still holds the base value. The setting keeps its key `HardLaborStrength`: a player who had
+  the old row off keeps the storage off. "Hard labor uses strength.mod" is no longer flagged as merged; keep it if you want its Strength
+  jobs. To train Strength and Labouring together, use the separate mod
+  [Strength Mining Blend Meitou](https://steamcommunity.com/sharedfiles/filedetails/?id=3863276862)
+  ([MeitouMiningBlend](https://github.com/kayser195/MeitouMiningBlend)). Minimum MeitouClient 0.49.1. `.mod` header
+  version 6.
+- **0.2.2:** the settings groups "Small mods taken in whole" and "Small mods" are one group, "Small mods" (fixes, then quality of life, then
+  balance); the presets now switch each small mod's row by its kind (Balanced had left the balance small mods' rows on, though their
+  changes were held back by the Balance kind toggle); Complex AI - Anti-Assassinate, Trade While Disguised, Prisoner Cages Now! and Drinkable
+  Water count as balance, so Fixes only and Balanced no longer apply them. No setting key, type or default changed; a preset saved by 0.2.1
+  stays that preset; no data file changed. `.mod` header version 5.
 - **0.2.1:** Shidan's race group "Dead Hive" is left out (`tools/DataGen/LeftOut.cs`, `LeftOut.DeadHiveGroup`): with a mod that makes the
   Deadhive races playable they showed twice in character creation and counted as "Dead Hive" instead of Hive. Nothing else changed; no
   setting key or default changed. `.mod` header version 4.

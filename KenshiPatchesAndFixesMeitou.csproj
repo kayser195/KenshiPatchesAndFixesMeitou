@@ -9,7 +9,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>KenshiPatchesAndFixesMeitou</AssemblyName>
     <RootNamespace>KenshiPatchesAndFixesMeitou</RootNamespace>
-    <Version>0.2.1</Version>
+    <Version>0.2.3</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

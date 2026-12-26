@@ -90,7 +90,8 @@ foreach (var r in small)
 {
     var notes = new List<string>();
     DataFile file;
-    if (r.Path is null)
+    // 0.2.3: data/hardlabor.json holds only Hard labor uses strength's mine storage, on the base game's jobs, written by hand: carried as is.
+    if (r.Path is null || r.Mod.Key == "hardlabor")
     {
         file = previousData[r.Mod.Key];
         Console.WriteLine($"  {r.Mod.File} is not installed: data/{r.Mod.Key}.json carried from the earlier data ({file.ChangeSets.Count} sets)");

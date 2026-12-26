@@ -87,15 +87,15 @@ static class SmallModScenarios
         t.That(run.Problem is null, "the merge check accepts everything");
 
         var kinds = Small.ToDictionary(s => s.Source, s => Of(run, s.Source).Select(c => c.Kind).Distinct().Single());
-        t.That(kinds.Where(k => k.Value == Kinds.Fix).Select(k => k.Key).Order().SequenceEqual(["antiassassinate", "splints"])
-            && kinds.Where(k => k.Value == Kinds.Qol).Select(k => k.Key).Order().SequenceEqual(["armorcolors", "drinkablewater", "letstalk", "prisonercages", "tradedisguised"]),
-            "kinds as the report says: Fix #6 #28; QoL #1 #9 #15 #25 #30; Balance the rest");
+        t.That(kinds.Where(k => k.Value == Kinds.Fix).Select(k => k.Key).Order().SequenceEqual(["splints"])
+            && kinds.Where(k => k.Value == Kinds.Qol).Select(k => k.Key).Order().SequenceEqual(["armorcolors", "letstalk"]),
+            "kinds as SmallModKinds says (0.2.2): Fix #28; QoL #25 #30; Balance the rest (#6 was fix, #1 #9 #15 quality of life in the data)");
 
         var files = DataFiles.Load(Harness.ModFolder, _ => { });
         var fixesOnly = PatchSettings.From(PatchSettings.Toggles.ToDictionary(x => x.Key, x => new Presets(files).Value(x, Presets.FixesOnly) ? "true" : "false"));
         var fixes = Harness.Run(Harness.BaseGame(), fixesOnly);
         t.That(Small.All(s => Of(fixes, s.Source).All(c => fixes.Summary.Outcomes[c.Id] == (c.Kind == Kinds.Fix ? Outcome.Applied : Outcome.Off))),
-            "Fixes only: the two fix mods apply, the rest are off");
+            "Fixes only: the fix mod (Splint Kits) applies, the rest are off");
         var off = Harness.Run(Harness.BaseGame(), new PatchSettings { ShopsMoreItems = false });
         t.That(Of(off, "shopsmoreitems").All(s => off.Summary.Outcomes[s.Id] == Outcome.Off)
             && off.Files.Sources.Where(f => f.Source != "shopsmoreitems").SelectMany(f => f.ChangeSets).All(s => off.Summary.Outcomes[s.Id] != Outcome.Off),
@@ -109,11 +109,13 @@ static class SmallModScenarios
             var run = Harness.Run(With(mod));
             // Nothing applies twice: already present; a set adding a record skipped as existing (as with the compilations); a set left out by a
             // decision; Splints' left out as provided.
-            Outcome Want(ChangeSet s) => source == "splints" ? Outcome.Provided
+            // 0.2.3: hardlabor holds only the storage on the base game's jobs, which that mod leaves alone: its sets apply next to it.
+            Outcome Want(ChangeSet s) => source == "hardlabor" ? Outcome.Applied : source == "splints" ? Outcome.Provided
                 : s.Edits.Any(e => e.Op == EditOps.AddRecord) ? Outcome.Exists : Outcome.AlreadyPresent;
             var bad = Of(run, source).Where(s => run.Summary.Outcomes[s.Id] != Want(s) && run.Summary.Outcomes[s.Id] != Outcome.DecidedAway)
                 .Select(s => $"{s.Id} {run.Summary.Outcomes[s.Id]}").ToList();
-            t.That(bad.Count == 0 && run.Problem is null, $"{mod}.mod loaded: none of {source}'s sets applies again", string.Join(", ", bad.Take(4)));
+            t.That(bad.Count == 0 && run.Problem is null, source == "hardlabor" ? $"{mod}.mod loaded: the mine storage still applies (0.2.3)"
+                : $"{mod}.mod loaded: none of {source}'s sets applies again", string.Join(", ", bad.Take(4)));
         }
     }
 
@@ -246,9 +248,10 @@ static class SmallModScenarios
         string[] loaded = [.. OriginalMods.Files, .. Small.Select(s => FindFile(s.Mod)), "Fixed Farm Storage.mod", "cubic cubes.mod"];
         var warned = OriginalMods.Warned(loaded, new PatchSettings());
         string notice = OriginalMods.Notice(warned);
-        t.That(warned.Count == 34 && notice.Length <= OriginalMods.MaxNotice, $"34 mods warned about, the notice {notice.Length} characters", notice);
+        // 0.2.3: Hard labor uses strength is no longer warned about (only its storage is carried).
+        t.That(warned.Count == 33 && !warned.Contains("Hard labor uses strength.mod") && notice.Length <= OriginalMods.MaxNotice, $"33 mods warned about, the notice {notice.Length} characters", notice);
         t.That(notice.Contains("more (see the log)") || warned.All(notice.Contains), "the names that do not fit are counted, the log names each");
-        t.That(OriginalMods.Warned(loaded, new PatchSettings { ShopsMoreItems = false }).Count == 33, "a small mod whose row is off is not warned about");
+        t.That(OriginalMods.Warned(loaded, new PatchSettings { ShopsMoreItems = false }).Count == 32, "a small mod whose row is off is not warned about");
         t.That(OriginalMods.Notice(["Profitable Slavery.mod"]).Contains("Backpack Distribution"), "Profitable Slavery's warning says what changes without it (8b)");
     }
 
