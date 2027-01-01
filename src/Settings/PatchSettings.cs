@@ -402,6 +402,12 @@ public sealed class PatchSettings
     public bool FarmStorageSizes { get; set; } = true;
 
     /// <summary>
+    /// #33 Noble Hunters wear sandals (Workshop 3240003628, data/nobleshoes.json, 0.3.0) (fix).
+    /// </summary>
+    [Setting("Noble Hunters wear sandals", Hint = "Noble Hunters wear wooden sandals instead of going barefoot. By Souls.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool NobleHunterShoes { get; set; } = true;
+
+    /// <summary>
     /// #28 NPCs actually use their Splint Kits (Workshop 2914423253, data/splints.json): its changes, merged whole (fix).
     /// </summary>
     [Setting("NPCs actually use their Splint Kits", Hint = "NPCs splint wounds in 6 more AI packages (the rest come with the Unofficial Patches). By FrankieWuzHere.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
@@ -424,6 +430,12 @@ public sealed class PatchSettings
     /// </summary>
     [Setting("2x Gate Strength", Hint = "Defensive gates cost more materials and are twice as strong. By Copper.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
     public bool StrongerGates { get; set; } = true;
+
+    /// <summary>
+    /// #36 Backpack Distribution (Workshop 1587201079, data/backpacks.json, 0.3.0) (balance).
+    /// </summary>
+    [Setting("Backpack Distribution", Hint = "Caravans, mercenaries, drifters and travellers wear backpacks. By BLKCandy.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool BackpackDistribution { get; set; } = true;
 
     /// <summary>
     /// #21 Bigger mine storage (data/hardlabor.json, balance): the base game's three hand mining jobs (Ore mine, Stone mine, copper mine) hold 50
@@ -490,6 +502,12 @@ public sealed class PatchSettings
     public bool ShoppingEconomy { get; set; } = true;
 
     /// <summary>
+    /// #35 Food For Everyone! (Workshop 1747566489, data/foodforeveryone.json, 0.3.0) (balance).
+    /// </summary>
+    [Setting("Food For Everyone!", Hint = "Nearly every NPC carries food that fits their class and region. By Squidstick.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool FoodForEveryone { get; set; } = true;
+
+    /// <summary>
     /// #3 Forgiving Toughness (Workshop 3193815751, data/forgivingtoughness.json): its changes, merged whole (balance).
     /// </summary>
     [Setting("Forgiving Toughness", Hint = "Toughness's damage resistance range made more forgiving at low and high levels.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
@@ -512,6 +530,12 @@ public sealed class PatchSettings
     /// </summary>
     [Setting("More Skeletons", Hint = "Recruitable skeletons more often in United Cities, Tech Hunter and Black Desert bars. By ShieldSnail.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
     public bool MoreSkeletons { get; set; } = true;
+
+    /// <summary>
+    /// #33 Noble Hunters: hive squads (Workshop 3240003628, data/noblesquads.json, 0.3.0) (balance).
+    /// </summary>
+    [Setting("Noble Hunters: hive squads", Hint = "New hive noble hunter squads in three regions; Noble Hunters of other races. By Souls.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool NobleHunterSquads { get; set; } = true;
 
     /// <summary>
     /// #32 NPC Purchasing Power (Workshop 3317646548, data/purchasingpower.json): its changes, merged whole (balance).
@@ -585,6 +609,12 @@ public sealed class PatchSettings
     /// </summary>
     [Setting("Stronger Unique Recruits", Hint = "Unique recruits get better stats; you need 2 cats on you to start their dialogue. By Garmagic.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
     public bool StrongerUniqueRecruits { get; set; } = true;
+
+    /// <summary>
+    /// #34 Trade Routes Intensified (Workshop 1658170081, data/traderoutes.json, 0.3.0) (balance).
+    /// </summary>
+    [Setting("Trade Routes Intensified", Hint = "Regions pay more for what they lack and sell their own goods cheaper. By Jn.B.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool TradeRoutes { get; set; } = true;
 
     /// <summary>
     /// #1 Trade While Disguised (Workshop 3632920670, data/tradedisguised.json): its changes, merged whole (balance since 0.2.2, SmallModKinds; its data says quality of life).
@@ -980,6 +1010,11 @@ public sealed class PatchSettings
         new(nameof(SkeletonRepairKits), ToggleScope.Source, "skeletonkits", ""),
         new(nameof(LetsTalk), ToggleScope.Source, "letstalk", ""),
         new(nameof(ProfitableSlavery), ToggleScope.Source, "profitableslavery", ""),
+        new(nameof(NobleHunterShoes), ToggleScope.Source, "nobleshoes", ""),
+        new(nameof(NobleHunterSquads), ToggleScope.Source, "noblesquads", ""),
+        new(nameof(TradeRoutes), ToggleScope.Source, "traderoutes", ""),
+        new(nameof(FoodForEveryone), ToggleScope.Source, "foodforeveryone", ""),
+        new(nameof(BackpackDistribution), ToggleScope.Source, "backpacks", ""),
         new(nameof(LongerContracts), ToggleScope.Source, "longercontracts", ""),
         .. Rules.RaceRules.All.Select(r => new Toggle("Rule" + r.Key, ToggleScope.Heading, RuleSets.Source, r.Heading)),
     ];

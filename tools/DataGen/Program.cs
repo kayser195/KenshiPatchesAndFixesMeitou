@@ -26,6 +26,12 @@ foreach (var (name, key) in new[] { (StorageSources.FarmName, StorageSources.Far
 }
 Console.WriteLine($"base game: {db.Records.Count} records from {string.Join(", ", db.Files)}");
 
+if (args.Contains("--add"))
+{
+    AddSmall.Run(options, db, mods, previousData, Hash);
+    return;
+}
+
 // Sources in load order: Crunk's description says it is meant to load after the Unofficial Patches.
 Source[] sources =
 [

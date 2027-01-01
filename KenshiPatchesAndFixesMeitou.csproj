@@ -9,7 +9,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>KenshiPatchesAndFixesMeitou</AssemblyName>
     <RootNamespace>KenshiPatchesAndFixesMeitou</RootNamespace>
-    <Version>0.2.3</Version>
+    <Version>0.3.0</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -35,7 +35,7 @@
 
   <!-- Default: the reference package of the installed release (0.33.0), public API only. -->
   <ItemGroup Condition="'$(MeitouGameDir)' == ''">
-    <PackageReference Include="Meitou.References" Version="0.33.0" />
+    <PackageReference Include="Meitou.References" Version="0.61.0" />
   </ItemGroup>
 
   <!-- Alternative: build against an installed MeitouClient release folder, e.g. -p:MeitouGameDir=$HOME/.local/share/Meitou/versions/0.33.0 -->

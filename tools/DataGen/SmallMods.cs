@@ -12,6 +12,11 @@ namespace DataGen;
 sealed record SmallMod(int Number, string Key, string Title, string Author, string WorkshopId, string File, string Kind, string Hint)
 {
     /// <summary>
+    /// The edits of the file this source takes (null: all of them): a mod whose changes are of two kinds is two sources.
+    /// </summary>
+    public Func<Edit, bool>? Take { get; init; }
+
+    /// <summary>
     /// The mod's name as <c>LoadOrder.FindMods</c> keys it: its file name without <c>.mod</c>.
     /// </summary>
     public string Stem => Path.GetFileNameWithoutExtension(File);
@@ -67,6 +72,16 @@ sealed record InternalRule(string Number, string Why, Func<Conflict, bool> Match
 static class SmallMods
 {
     #region The mods
+
+    /// <summary>
+    /// The file both Noble Hunter sources read.
+    /// </summary>
+    const string NobleHunterFile = "Noble Hunter wear Footwear now.mod";
+
+    /// <summary>
+    /// Whether <paramref name="e"/> puts the sandals on the base game's Noble Hunter.
+    /// </summary>
+    static bool IsNobleShoes(Edit e) => e.Op == EditOps.Reference && e.List == "clothing";
 
     /// <summary>
     /// The 29, in merge order: the order they load in today (the user's mods.cfg), so equal-key ties resolve as now. Not merged: #2 More Mercenary
@@ -133,6 +148,17 @@ static class SmallMods
             "NPCs repeat their lines less often."),
         new(23, "profitableslavery", "Profitable Slavery", "Semmy", "1621026948", "Profitable Slavery.mod", Kinds.Balance,
             "Slaves sell for more; slaver shops and a slaver start (new game)."),
+        // 0.3.0 (the user, 2027-01-01). Noble Hunter's sandals are a fix, its races and new hive squads balance, so it is two sources.
+        new(33, "nobleshoes", "Noble Hunter Wear Footwear Now!", "Souls.", "3240003628", NobleHunterFile, Kinds.Fix,
+            "Noble Hunters wear wooden sandals instead of going barefoot.") { Take = IsNobleShoes },
+        new(33, "noblesquads", "Noble Hunter Wear Footwear Now!: hive squads", "Souls.", "3240003628", NobleHunterFile, Kinds.Balance,
+            "New hive noble hunter squads roam three regions; Noble Hunters can be other races.") { Take = e => !IsNobleShoes(e) },
+        new(34, "traderoutes", "Trade Routes Intensified", "Jn.B", "1658170081", "Trade Prices.mod", Kinds.Balance,
+            "Regions pay more for what they lack and sell their own goods cheaper."),
+        new(35, "foodforeveryone", "Food For Everyone!", "Squidstick", "1747566489", "Food4Everyone.mod", Kinds.Balance,
+            "Nearly every NPC carries food that fits their class and region."),
+        new(36, "backpacks", "Backpack Distribution", "BLKCandy", "1587201079", "Backpack Distribution.mod", Kinds.Balance,
+            "Caravans, mercenaries, drifters and travellers wear backpacks."),
     ];
 
     /// <summary>
@@ -227,6 +253,15 @@ static class SmallMods
         // 'Imprisonment' whose tech level Crunk lowers. Today the removal wins (Crunk's set finds the record gone and is skipped); so here.
         new("N1", "the research 'Imprisonment': Prisoner Cages Now! removes it, as today (Crunk's tech level change has nothing left to change)",
             c => Between(c, "prisonercages", "crunk") && c.Key == "2793-gamedata.base|record", _ => "prisonercages", 1),
+        // 0.3.0: the decisions against the originals of these mods (1a, 5a, 8b, 17a), now inside the data.
+        new("1a", "trade price: Economy and Food Rebalance's over Trade Routes Intensified's", c => Between(c, "econfood", "traderoutes"), _ => "econfood", 15),
+        new("5a", "vendor list entry: Shops have more items' over Trade Routes Intensified's",
+            c => Between(c, "shopsmoreitems", "traderoutes"), _ => "shopsmoreitems", 6),
+        new("8b", "the Slaver Caravan Boss's backpack: Backpack Distribution's over Profitable Slavery's",
+            c => Between(c, "profitableslavery", "backpacks"), _ => "backpacks", 1),
+        new("17a", "Dried Fish: Pocket Change's over Food For Everyone's", c => Between(c, "pocketchange", "foodforeveryone"), _ => "pocketchange", 1),
+        // 0.3.0 (the user, 2027-01-01): the waystation barman's first aid kit goes the Unofficial Patches' way.
+        new("0.3.0", "the waystation barman's first aid kit: the Unofficial Patches'", c => Between(c, "upk", "foodforeveryone"), _ => "upk", 1),
     ];
 
     /// <summary>
@@ -270,6 +305,11 @@ static class SmallMods
     public sealed record Read(SmallMod Mod, string? Path, List<Statement> Statements);
 
     /// <summary>
+    /// Whether <paramref name="e"/> adds one of Food For Everyone!'s two empty records ("CHARACTER", "ITEM", left by the editor; nothing names them).
+    /// </summary>
+    static bool IsBlank(Edit e) => e.Op == EditOps.AddRecord && e.RecordName is "CHARACTER" or "ITEM" && e.Record.EndsWith("Food4Everyone.mod", StringComparison.Ordinal);
+
+    /// <summary>
     /// Reads every small mod the install holds; one not installed is carried from <paramref name="previous"/> later (throws when it has no
     /// earlier data either).
     /// </summary>
@@ -287,7 +327,8 @@ static class SmallMods
                 continue;
             }
 
-            var statements = LeftOut.Filter(mod.Key, Statements.Read(mod.Key, FcsReader.ReadFile(path), db));
+            var statements = LeftOut.Filter(mod.Key, Statements.Read(mod.Key, FcsReader.ReadFile(path), db))
+                .Where(s => mod.Take?.Invoke(s.Edit) != false && !IsBlank(s.Edit)).ToList();
             result.Add(new Read(mod, path, statements));
             Console.WriteLine($"{mod.Key} (#{mod.Number} {mod.Title}): {statements.Count} statements, {statements.Count(s => s.Changes)} changes");
         }

@@ -170,8 +170,8 @@ static class Scenarios
             .GroupBy(x => EditKeys.Of(x.Edit))
             .ToDictionary(g => g.Key, g => g.ToList());
         // 0.2.0: the 18 of 0.1.0 and 32 with the small mods (user decisions 2a, 3a, 4c, 10a, 14a, 15a and N1).
-        t.That(run.Files.Conflicts.Conflicts.Count == 50 && run.Files.Conflicts.Conflicts.All(c => c.Decision.Trim().Length > 0),
-            $"50 conflicts, all decided ({run.Files.Conflicts.Conflicts.Count})");
+        t.That(run.Files.Conflicts.Conflicts.Count == 74 && run.Files.Conflicts.Conflicts.All(c => c.Decision.Trim().Length > 0),
+            $"74 conflicts, all decided ({run.Files.Conflicts.Conflicts.Count})");
         foreach (var c in run.Files.Conflicts.Conflicts)
         {
             string decision = c.Decision.Trim();

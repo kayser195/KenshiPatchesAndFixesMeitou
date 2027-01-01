@@ -22,10 +22,12 @@ public static class SmallModKinds
     public static readonly (string Key, string Source, string Kind)[] All =
     [
         (nameof(PatchSettings.FarmStorage), "farmstorage", Kinds.Fix),
+        (nameof(PatchSettings.NobleHunterShoes), "nobleshoes", Kinds.Fix),
         (nameof(PatchSettings.SplintKits), "splints", Kinds.Fix),
         (nameof(PatchSettings.LetsTalk), "letstalk", Kinds.Qol),
         (nameof(PatchSettings.VanillaArmorColors), "armorcolors", Kinds.Qol),
         (nameof(PatchSettings.StrongerGates), "strongergates", Kinds.Balance),
+        (nameof(PatchSettings.BackpackDistribution), "backpacks", Kinds.Balance),
         (nameof(PatchSettings.HardLaborStrength), "hardlabor", Kinds.Balance), // 0.2.3: "Bigger mine storage", so it sorts here
         (nameof(PatchSettings.AntiAssassinate), "antiassassinate", Kinds.Balance),
         (nameof(PatchSettings.AntiSneak), "antisneak", Kinds.Balance),
@@ -35,10 +37,12 @@ public static class SmallModKinds
         (nameof(PatchSettings.DrinkableWater), "drinkablewater", Kinds.Balance),
         (nameof(PatchSettings.EconomyFoodRebalance), "econfood", Kinds.Balance),
         (nameof(PatchSettings.ShoppingEconomy), "shoppingecon", Kinds.Balance),
+        (nameof(PatchSettings.FoodForEveryone), "foodforeveryone", Kinds.Balance),
         (nameof(PatchSettings.ForgivingToughness), "forgivingtoughness", Kinds.Balance),
         (nameof(PatchSettings.GeneralBalanceFixes), "generalbalance", Kinds.Balance),
         (nameof(PatchSettings.MilitaryCrossbowmen), "crossbowmen", Kinds.Balance),
         (nameof(PatchSettings.MoreSkeletons), "moreskeletons", Kinds.Balance),
+        (nameof(PatchSettings.NobleHunterSquads), "noblesquads", Kinds.Balance),
         (nameof(PatchSettings.PurchasingPower), "purchasingpower", Kinds.Balance),
         (nameof(PatchSettings.SkeletonRepairKits), "skeletonkits", Kinds.Balance),
         (nameof(PatchSettings.PlateJacketsEqual), "platejackets", Kinds.Balance),
@@ -50,6 +54,7 @@ public static class SmallModKinds
         (nameof(PatchSettings.ShopsMoreItems), "shopsmoreitems", Kinds.Balance),
         (nameof(PatchSettings.StorageDoubled), "storagedoubled", Kinds.Balance),
         (nameof(PatchSettings.StrongerUniqueRecruits), "uniquerecruits", Kinds.Balance),
+        (nameof(PatchSettings.TradeRoutes), "traderoutes", Kinds.Balance),
         (nameof(PatchSettings.TradeWhileDisguised), "tradedisguised", Kinds.Balance),
         (nameof(PatchSettings.TrainingDummy), "trainingdummy", Kinds.Balance),
         (nameof(PatchSettings.ViableHiveSoldiers), "hivesoldiers", Kinds.Balance),

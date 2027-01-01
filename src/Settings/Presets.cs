@@ -46,6 +46,15 @@ public sealed class Presets
     #region Values
 
     /// <summary>
+    /// The rows 0.3.0 added.
+    /// </summary>
+    public static readonly IReadOnlySet<string> AddedIn030 = new HashSet<string>(StringComparer.Ordinal)
+    {
+        nameof(PatchSettings.NobleHunterShoes), nameof(PatchSettings.NobleHunterSquads), nameof(PatchSettings.TradeRoutes),
+        nameof(PatchSettings.FoodForEveryone), nameof(PatchSettings.BackpackDistribution),
+    };
+
+    /// <summary>
     /// The kinds of change each heading's and each source's change sets have, by toggle key.
     /// </summary>
     readonly Dictionary<string, HashSet<string>> _kinds = new(StringComparer.Ordinal);
@@ -97,11 +106,13 @@ public sealed class Presets
         preset != Custom && PatchSettings.Toggles.All(t => settings.Get(t.Key) == Value(t, preset));
 
     /// <summary>
-    /// Whether <paramref name="settings"/>' toggles all hold the values 0.2.1 and earlier gave <paramref name="preset"/> (a preset saved before
-    /// 0.2.2, which the page brings up to date instead of making it Custom).
+    /// Whether <paramref name="settings"/>' toggles all hold the values an earlier version gave <paramref name="preset"/>, which the page brings up
+    /// to date instead of making it Custom: 0.2.1 and earlier (<see cref="EarlierValue"/>), or 0.2.3 and earlier, whose file lacks the rows 0.3.0
+    /// added, so they hold their default, on.
     /// </summary>
     public bool MatchesEarlier(PatchSettings settings, string preset) =>
-        preset != Custom && PatchSettings.Toggles.All(t => settings.Get(t.Key) == EarlierValue(t, preset));
+        preset != Custom && (PatchSettings.Toggles.All(t => settings.Get(t.Key) == EarlierValue(t, preset))
+            || PatchSettings.Toggles.All(t => settings.Get(t.Key) == (AddedIn030.Contains(t.Key) || Value(t, preset))));
 
     /// <summary>
     /// Whether <paramref name="preset"/> keeps changes of <paramref name="kind"/>.

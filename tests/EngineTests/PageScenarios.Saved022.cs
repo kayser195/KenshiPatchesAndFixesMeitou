@@ -28,7 +28,13 @@ static partial class PageScenarios
     }
 
     static bool SameValues(Dictionary<string, string> a, Dictionary<string, string> b) =>
-        a.Count == b.Count && a.All(x => b.TryGetValue(x.Key, out string? v) && v == x.Value);
+        Known(a).Count == Known(b).Count && Known(a).All(x => b.TryGetValue(x.Key, out string? v) && v == x.Value);
+
+    /// <summary>
+    /// The values of the rows 0.2.2 had (the rows 0.3.0 added follow the preset, or are on under Custom).
+    /// </summary>
+    static Dictionary<string, string> Known(Dictionary<string, string> values) =>
+        values.Where(x => !Presets.AddedIn030.Contains(x.Key)).ToDictionary(x => x.Key, x => x.Value);
 
     static void Saved022(Checks t)
     {

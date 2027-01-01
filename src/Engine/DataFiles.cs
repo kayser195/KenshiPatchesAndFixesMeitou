@@ -26,7 +26,8 @@ public sealed class DataFiles
         "generalbalance", "weakenemies", "hivesoldiers", "armorcolors", "crossbowmen", "forgivingtoughness", "tradedisguised", "uniquerecruits",
         "strongergates", "splints", "cheapcopper", "sensibleslavers", "prisonercages", "platejackets", "moreskeletons", "antisneak",
         "antiassassinate", "hardlabor", "funcrossbows", "drinkablewater", "usefulshoes", "shoppingecon", "purchasingpower", "econfood",
-        "shopsmoreitems", "pocketchange", "skeletonkits", "letstalk", "profitableslavery", "longercontracts",
+        "shopsmoreitems", "pocketchange", "skeletonkits", "letstalk", "profitableslavery", "nobleshoes", "noblesquads", "traderoutes",
+        "foodforeveryone", "backpacks", "longercontracts",
     ];
 
     /// <summary>

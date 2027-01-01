@@ -30,7 +30,9 @@ static class SmallModScenarios
         ("shoppingecon", "shoppingecon"), ("purchasingpower", "NPCPurchasingPower"),
         ("econfood", "Economy and Food Rebalance with More Regional Pricing"), ("shopsmoreitems", "Shops have more items(Lite)"),
         ("pocketchange", "Pocket Change 3.0"), ("skeletonkits", "NPCs Have Skeleton Repair Kits"), ("letstalk", "Let's Talk"),
-        ("profitableslavery", "Profitable Slavery"),
+        ("profitableslavery", "Profitable Slavery"), ("nobleshoes", "Noble Hunter wear Footwear now"),
+        ("noblesquads", "Noble Hunter wear Footwear now"), ("traderoutes", "Trade Prices"), ("foodforeveryone", "Food4Everyone"),
+        ("backpacks", "Backpack Distribution"),
     ];
 
     /// <summary>
@@ -41,7 +43,7 @@ static class SmallModScenarios
         ("1a", "econfood", "Trade Prices", false, 15), ("5a", "shopsmoreitems", "Trade Prices", false, 6),
         ("5a", "shopsmoreitems", "Shinobi Trader Expanded", false, 2), ("6b", "shoppingecon", "LivingWorld", true, 10),
         ("6b", "purchasingpower", "LivingWorld", true, 1), ("7a", "profitableslavery", "Dialogue Expanded", false, 3),
-        ("8b", "profitableslavery", "Backpack Distribution", true, 1), ("9b", "crossbowmen", "LivingWorld", true, 4),
+        ("9b", "crossbowmen", "LivingWorld", true, 4),
         ("16", "generalbalance", "LivingWorld", true, 3), ("16", "generalbalance", "Minor Faction Overhaul - Blood Raiders", true, 1),
         ("17a", "pocketchange", "Food4Everyone", false, 1), ("19b", "letstalk", "Dialogue Expanded", true, 17),
         ("19b", "weakenemies", "Cannibal_Expansion", true, 1), ("19b", "uniquerecruits", "RadiantFaces", true, 2),
@@ -53,7 +55,7 @@ static class SmallModScenarios
     [
         ("small mods: every set applies on the base game; kinds and the Fixes only preset", AllApply),
         ("small mods: with each original loaded alone, its sets are already present (Splints: provided)", OriginalsPresent),
-        ("small mods: split and built-on edits against the other installed mods (decisions 1a 5a 6b 7a 8b 9b 16 17a 19b)", ExternalRules),
+        ("small mods: split and built-on edits against the other installed mods (decisions 1a 5a 6b 7a 9b 16 17a 19b)", ExternalRules),
         ("small mods: the decisions inside the data name their numbers", InternalDecisions),
         ("Splints (11a): 12 entries on 6 packages point at the Unofficial Patches' task, no duplicate task", SplintsMapped),
         ("longer mercenary contracts: base options unchanged, new options at each menu's own rate", ContractsRate),
@@ -87,7 +89,7 @@ static class SmallModScenarios
         t.That(run.Problem is null, "the merge check accepts everything");
 
         var kinds = Small.ToDictionary(s => s.Source, s => Of(run, s.Source).Select(c => c.Kind).Distinct().Single());
-        t.That(kinds.Where(k => k.Value == Kinds.Fix).Select(k => k.Key).Order().SequenceEqual(["splints"])
+        t.That(kinds.Where(k => k.Value == Kinds.Fix).Select(k => k.Key).Order().SequenceEqual(["nobleshoes", "splints"])
             && kinds.Where(k => k.Value == Kinds.Qol).Select(k => k.Key).Order().SequenceEqual(["armorcolors", "letstalk"]),
             "kinds as SmallModKinds says (0.2.2): Fix #28; QoL #25 #30; Balance the rest (#6 was fix, #1 #9 #15 quality of life in the data)");
 
@@ -95,7 +97,7 @@ static class SmallModScenarios
         var fixesOnly = PatchSettings.From(PatchSettings.Toggles.ToDictionary(x => x.Key, x => new Presets(files).Value(x, Presets.FixesOnly) ? "true" : "false"));
         var fixes = Harness.Run(Harness.BaseGame(), fixesOnly);
         t.That(Small.All(s => Of(fixes, s.Source).All(c => fixes.Summary.Outcomes[c.Id] == (c.Kind == Kinds.Fix ? Outcome.Applied : Outcome.Off))),
-            "Fixes only: the fix mod (Splint Kits) applies, the rest are off");
+            "Fixes only: the fix mod mods (Splint Kits, the sandals) apply, the rest are off");
         var off = Harness.Run(Harness.BaseGame(), new PatchSettings { ShopsMoreItems = false });
         t.That(Of(off, "shopsmoreitems").All(s => off.Summary.Outcomes[s.Id] == Outcome.Off)
             && off.Files.Sources.Where(f => f.Source != "shopsmoreitems").SelectMany(f => f.ChangeSets).All(s => off.Summary.Outcomes[s.Id] != Outcome.Off),
@@ -149,11 +151,10 @@ static class SmallModScenarios
             }
         }
 
-        // 8b, the one deliberate change from today: Backpack Distribution's backpack stays on the Slaver Caravan Boss.
+        // 8b: Backpack Distribution's backpack stays on the Slaver Caravan Boss; since 0.3.0 by a decision inside the data.
         var bd = Harness.Run(With("Backpack Distribution"));
-        var boss = Of(bd, "profitableslavery").Single(s => bd.Summary.Outcomes[s.Id] == Outcome.Changed);
-        t.That(boss.Description.Contains("8b") && bd.Log.Any(l => l.StartsWith($"skipped {boss.Id}", StringComparison.Ordinal)),
-            $"8b: {boss.Edits[0].RecordName.Trim()} keeps Backpack Distribution's backpack; the skip is logged");
+        var boss = Of(bd, "profitableslavery").Single(s => bd.Summary.Outcomes[s.Id] == Outcome.DecidedAway);
+        t.That(boss.Description.Contains("8b"), $"8b: {boss.Edits[0].RecordName.Trim()} keeps Backpack Distribution's backpack");
     }
 
     static void InternalDecisions(Checks t)
@@ -162,8 +163,9 @@ static class SmallModScenarios
         var smallKeys = Small.Select(s => s.Source).ToHashSet();
         var mine = files.Conflicts.Conflicts.Where(c => c.Versions.Any(v => smallKeys.Contains(v.Source))).ToList();
         var counts = mine.GroupBy(c => c.DecisionNote?.Split(' ')[2] ?? "none").ToDictionary(g => g.Key, g => g.Count());
-        t.That(counts.OrderBy(x => x.Key).SequenceEqual(new Dictionary<string, int> { ["10a"] = 1, ["14a"] = 6, ["15a"] = 1, ["2a"] = 1, ["3a"] = 3, ["4c"] = 19, ["N1"] = 1 }.OrderBy(x => x.Key)),
-            "32 conflicts with a small mod, each noting its decision: 2a 1, 3a 3, 4c 19, 10a 1, 14a 6, 15a 1, N1 1",
+        t.That(counts.OrderBy(x => x.Key).SequenceEqual(new Dictionary<string, int> { ["10a"] = 1, ["14a"] = 6, ["15a"] = 1, ["2a"] = 1, ["3a"] = 3, ["4c"] = 19, ["N1"] = 1,
+            ["0.3.0"] = 1, ["1a"] = 15, ["5a"] = 6, ["8b"] = 1, ["17a"] = 1 }.OrderBy(x => x.Key)),
+            "56 conflicts with a small mod, each noting its decision (32 of 0.2.0; 0.3.0: 1a 15, 5a 6, 8b 1, 17a 1, the barman's kit 1)",
             string.Join(", ", counts.Select(x => $"{x.Key} {x.Value}")));
         t.That(mine.Where(c => c.DecisionNote!.Contains("4c")).All(c => c.Decision is "upk" or "crunk"), "4c: the 19 vendor entries go the compilations' way");
     }
@@ -249,9 +251,9 @@ static class SmallModScenarios
         var warned = OriginalMods.Warned(loaded, new PatchSettings());
         string notice = OriginalMods.Notice(warned);
         // 0.2.3: Hard labor uses strength is no longer warned about (only its storage is carried).
-        t.That(warned.Count == 33 && !warned.Contains("Hard labor uses strength.mod") && notice.Length <= OriginalMods.MaxNotice, $"33 mods warned about, the notice {notice.Length} characters", notice);
+        t.That(warned.Count == 37 && !warned.Contains("Hard labor uses strength.mod") && notice.Length <= OriginalMods.MaxNotice, $"37 mods warned about, the notice {notice.Length} characters", notice);
         t.That(notice.Contains("more (see the log)") || warned.All(notice.Contains), "the names that do not fit are counted, the log names each");
-        t.That(OriginalMods.Warned(loaded, new PatchSettings { ShopsMoreItems = false }).Count == 32, "a small mod whose row is off is not warned about");
+        t.That(OriginalMods.Warned(loaded, new PatchSettings { ShopsMoreItems = false }).Count == 36, "a small mod whose row is off is not warned about");
         t.That(OriginalMods.Notice(["Profitable Slavery.mod"]).Contains("Backpack Distribution"), "Profitable Slavery's warning says what changes without it (8b)");
     }
 

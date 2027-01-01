@@ -56,6 +56,10 @@ public sealed class OriginalMods
         ("NPCs Have Skeleton Repair Kits.mod", nameof(PatchSettings.SkeletonRepairKits), null),
         ("Let's Talk.mod", nameof(PatchSettings.LetsTalk), null),
         ("Profitable Slavery.mod", nameof(PatchSettings.ProfitableSlavery), null),
+        ("Noble Hunter wear Footwear now.mod", nameof(PatchSettings.NobleHunterShoes), null),
+        ("Trade Prices.mod", nameof(PatchSettings.TradeRoutes), null),
+        ("Food4Everyone.mod", nameof(PatchSettings.FoodForEveryone), null),
+        ("Backpack Distribution.mod", nameof(PatchSettings.BackpackDistribution), null),
     ];
 
     /// <summary>

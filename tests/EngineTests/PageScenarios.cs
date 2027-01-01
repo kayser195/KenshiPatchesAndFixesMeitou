@@ -164,7 +164,7 @@ static partial class PageScenarios
         "ShoppingEconomy", "ForgivingToughness", "GeneralBalanceFixes", "HardLaborStrength", "MilitaryCrossbowmen", "MoreSkeletons",
         "PurchasingPower", "SkeletonRepairKits", "PlateJacketsEqual", "PocketChange", "PrisonerCages", "ProfitableSlavery", "SensibleSlavers",
         "ShopsMoreItems", "UsefulShoes", "StorageDoubled", "StrongerUniqueRecruits", "TradeWhileDisguised", "TrainingDummy", "ViableHiveSoldiers",
-        "WeakEnemySquads",
+        "WeakEnemySquads", "BackpackDistribution", "FoodForEveryone", "NobleHunterSquads", "TradeRoutes",
     ];
 
     static readonly string[] AddedKeys =
@@ -173,7 +173,7 @@ static partial class PageScenarios
         "TradeWhileDisguised", "StrongerUniqueRecruits", "StrongerGates", "SplintKits", "CheaperCopper", "SensibleSlavers", "PrisonerCages",
         "PlateJacketsEqual", "MoreSkeletons", "AntiSneak", "AntiAssassinate", "HardLaborStrength", "FunCrossbows", "DrinkableWater", "UsefulShoes",
         "ShoppingEconomy", "PurchasingPower", "EconomyFoodRebalance", "ShopsMoreItems", "PocketChange", "SkeletonRepairKits", "LetsTalk",
-        "ProfitableSlavery", "LongerContracts",
+        "ProfitableSlavery", "LongerContracts", "NobleHunterShoes", "NobleHunterSquads", "TradeRoutes", "FoodForEveryone", "BackpackDistribution",
     ];
 
     #endregion
@@ -473,7 +473,7 @@ static partial class PageScenarios
     /// <summary>
     /// The page's rows: under Fixes only, Balanced and Everything the top four rows (the warning only while an original is loaded), one header row
     /// per source (its toggle), the longer contracts' row (0.2.0), Shidan's NPC gear and the Troubleshooting switch, 11 rows; under Custom, or with
-    /// Show all toggles on, every kind and heading toggle too, 89 (0.2.2: one Small mods sub-group, its title, the 33 small mods' rows and the
+    /// Show all toggles on, every kind and heading toggle too, 94 (0.2.2: one Small mods sub-group, its title, the 38 small mods' rows and the
     /// four 0.1.0 headings; the portraits heading gone). A source turned off hides its headings, Shidan off hides the NPC gear row; the helper's rows show while it
     /// runs even with its switch off; the In force line follows the toggles.
     /// </summary>
@@ -485,7 +485,7 @@ static partial class PageScenarios
             page.Player(nameof(PatchSettings.Preset), preset);
             var rows = Rows(page.Group);
             Console.WriteLine($"    {preset}: {rows.Count} rows; {page.Settings.InForce}");
-            int expected = preset == Presets.Custom ? 89 : 11;
+            int expected = preset == Presets.Custom ? 94 : 11;
             t.That(rows.Count == expected, $"{preset}: {expected} rows", string.Join(" | ", rows));
         }
 
@@ -495,15 +495,15 @@ static partial class PageScenarios
             && top.Skip(3).SequenceEqual(["> Unofficial Patches for Kenshi", "> Shidan's Tweaks & Fixes", "> Crunk Tweak Compilation",
                 "> This mod's own fixes", "> Race rules", "> Longer mercenary contracts", "> Shidan's NPC gear", "> Troubleshooting"]),
             "under a preset: preset, In force, Show all toggles, the five sources, the contracts, NPC gear, Troubleshooting", string.Join(" | ", top));
-        t.That(page.Settings.InForce == "Fixes only: all sources but longer contracts; fixes; 26 of 40 headings on; 2 of 33 small mods on; NPC gear off.",
+        t.That(page.Settings.InForce == "Fixes only: all sources but longer contracts; fixes; 26 of 40 headings on; 3 of 38 small mods on; NPC gear off.",
             "In force sums up Fixes only", page.Settings.InForce);
 
         page.Player(nameof(PatchSettings.ShowAllToggles), true);
         var all = Rows(page.Group).Select(r => r.Trim().TrimStart('>').Trim()).ToList();
         var labels = page.Group.Settings.Where(s => PatchSettings.Toggles.Any(x => x.Key == s.Key)).ToList();
         string[] offHeadings = ["StorageAmountDoubled", "FoodcubeSize", "TrainingDummyLevels"];
-        t.That(page.Settings.Preset == Presets.FixesOnly && Rows(page.Group).Count == 86,
-            "Show all toggles lists every toggle (86 rows: the headings of the three 0.1.0 balance mods Fixes only turns off are hidden, as any "
+        t.That(page.Settings.Preset == Presets.FixesOnly && Rows(page.Group).Count == 91,
+            "Show all toggles lists every toggle (91 rows: the headings of the three 0.1.0 balance mods Fixes only turns off are hidden, as any "
             + "source's headings are while it is off) and leaves the preset as it is");
         t.That(labels.Count == PatchSettings.Toggles.Count && labels.All(s => s.Visible != offHeadings.Contains(s.Key)),
             $"every one of the {PatchSettings.Toggles.Count} toggles is visible with Show all toggles on but those three headings",
@@ -511,9 +511,9 @@ static partial class PageScenarios
 
         page.Player(nameof(PatchSettings.Crunk), false);
         var noCrunk = Rows(page.Group);
-        t.That(page.Settings.Preset == Presets.Custom && noCrunk.Count == 86 - 13 && noCrunk.Contains("> Crunk Tweak Compilation"),
+        t.That(page.Settings.Preset == Presets.Custom && noCrunk.Count == 91 - 13 && noCrunk.Contains("> Crunk Tweak Compilation"),
             "Crunk off: its 13 headings are hidden, its own row stays (preset Custom)", string.Join(" | ", noCrunk));
-        t.That(page.Settings.InForce == "Custom: all sources but Crunk, longer contracts; fixes; 26 of 40 headings on; 2 of 33 small mods on; NPC gear off.",
+        t.That(page.Settings.InForce == "Custom: all sources but Crunk, longer contracts; fixes; 26 of 40 headings on; 3 of 38 small mods on; NPC gear off.",
             "In force names the source turned off", page.Settings.InForce);
         page.Player(nameof(PatchSettings.Shidan), false);
         t.That(!Rows(page.Group).Contains("> Shidan's NPC gear"), "Shidan off: the NPC gear row is hidden");
@@ -564,7 +564,7 @@ static partial class PageScenarios
     }
 
     /// <summary>
-    /// 0.2.2: one "Small mods" sub-group holds the 33 small mods (the four of 0.1.0 with their heading rows under them, and the 29 of 0.2.0), in
+    /// 0.2.2: one "Small mods" sub-group holds the 38 small mods (the four of 0.1.0 with their heading rows under them, and the 29 of 0.2.0 and the 5 of 0.3.0), in
     /// <c>SmallModKinds</c>' order (fixes, quality of life, balance; alphabetical by label within each); listed under Custom or with Show all
     /// toggles on; the contracts row heads its own sub-group, listed always. Each 0.2.0 small mod has exactly one heading (its title) and one data
     /// file.
@@ -574,8 +574,8 @@ static partial class PageScenarios
         var page = new Page();
         var small = page.Group.Settings.Where(s => s.SubGroup == "Small mods").Select(s => s.Key).ToList();
         string[] headings = ["FarmStorageSizes", "FoodcubeSize", "StorageAmountDoubled", "TrainingDummyLevels"];
-        t.That(small.Where(k => !headings.Contains(k)).SequenceEqual(SmallModKinds.Keys) && small.Count == 37,
-            $"33 small mods' rows and 4 heading rows under Small mods, in SmallModKinds' order ({small.Count})", string.Join(", ", small));
+        t.That(small.Where(k => !headings.Contains(k)).SequenceEqual(SmallModKinds.Keys) && small.Count == 42,
+            $"38 small mods' rows and 4 heading rows under Small mods, in SmallModKinds' order ({small.Count})", string.Join(", ", small));
         t.That(small.IndexOf("FarmStorageSizes") == small.IndexOf("FarmStorage") + 1 && small.IndexOf("FoodcubeSize") == small.IndexOf("CubicCubes") + 1
             && small.IndexOf("StorageAmountDoubled") == small.IndexOf("StorageDoubled") + 1
             && small.IndexOf("TrainingDummyLevels") == small.IndexOf("TrainingDummy") + 1, "each 0.1.0 heading row sits right under its mod's row");
@@ -599,18 +599,18 @@ static partial class PageScenarios
         var all = Rows(page.Group);
         int head = all.IndexOf("> Small mods");
         int listed = all.Skip(head + 1).TakeWhile(r => r.StartsWith("  ", StringComparison.Ordinal)).Count();
-        t.That(head >= 0 && listed == 37, $"Show all toggles under Everything lists the 37 Small mods rows ({listed})");
+        t.That(head >= 0 && listed == 42, $"Show all toggles under Everything lists the 42 Small mods rows ({listed})");
         page.Player(nameof(PatchSettings.Preset), Presets.Balanced);
         all = Rows(page.Group);
         head = all.IndexOf("> Small mods");
         listed = all.Skip(head + 1).TakeWhile(r => r.StartsWith("  ", StringComparison.Ordinal)).Count();
-        t.That(head >= 0 && listed == 34, $"under Balanced the three 0.1.0 balance mods' rows are off, so their heading rows are hidden: 34 rows ({listed})");
+        t.That(head >= 0 && listed == 39, $"under Balanced the three 0.1.0 balance mods' rows are off, so their heading rows are hidden: 39 rows ({listed})");
         page.Player(nameof(PatchSettings.Preset), Presets.Custom);
         t.That(Rows(page.Group).Contains("> Small mods"), "Custom lists them too");
 
         var sources = Files.Value.Sources.Where(f => PatchSettings.Toggles.Any(x => x.Scope == ToggleScope.Source && x.Source == f.Source
             && AddedKeys.Contains(x.Key))).ToList();
-        t.That(sources.Count == 30, $"30 data files behind the 30 rows ({sources.Count})");
+        t.That(sources.Count == 35, $"35 data files behind the 35 rows ({sources.Count})");
         t.None(sources.Where(f => f.Source != "longercontracts" && f.ChangeSets.Select(c => c.Category).Distinct().Count() != 1).Select(f => f.Source).ToList(),
             "each small mod's sets share one heading");
     }
@@ -642,9 +642,9 @@ static partial class PageScenarios
         t.That(kept.SetEquals([.. keys, "Preset"]), "the page keeps the same keys for them", string.Join(", ", kept));
         var rows = Rows(page.Group);
         int head = rows.IndexOf("> Small mods");
-        t.That(head >= 0 && rows.Skip(head + 1).TakeWhile(r => r.StartsWith("  ", StringComparison.Ordinal)).Count() == 34,
-            "under Custom the merged sub-group lists the 33 small mods' rows and the training dummy heading, the heading rows of the sources turned "
-            + "off hidden: 34 rows", string.Join(" | ", rows.Skip(Math.Max(head, 0)).Take(8)));
+        t.That(head >= 0 && rows.Skip(head + 1).TakeWhile(r => r.StartsWith("  ", StringComparison.Ordinal)).Count() == 39,
+            "under Custom the merged sub-group lists the 38 small mods' rows and the training dummy heading, the heading rows of the sources turned "
+            + "off hidden: 39 rows", string.Join(" | ", rows.Skip(Math.Max(head, 0)).Take(8)));
     }
 
     /// <summary>
@@ -718,7 +718,7 @@ static partial class PageScenarios
     static void SmallModsFollowPresets(Checks t)
     {
         var files = Files.Value;
-        t.That(SmallModKinds.All.Length == 33 && SmallModKinds.All.Select(m => m.Source).Distinct().Count() == 33, "33 small mods have a kind");
+        t.That(SmallModKinds.All.Length == 38 && SmallModKinds.All.Select(m => m.Source).Distinct().Count() == 38, "38 small mods have a kind");
         foreach (var (key, source, kind) in SmallModKinds.All)
         {
             var file = files.Sources.SingleOrDefault(f => f.Source == source);
