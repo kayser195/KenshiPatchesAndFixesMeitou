@@ -51,6 +51,11 @@ public sealed class PatchSettings
     const string ContractsGroup = "Longer mercenary contracts";
 
     /// <summary>
+    /// The sub-group of the lamp fix: its header row, listed always, like the sources' rows.
+    /// </summary>
+    const string LampGroup = "Walls block lamp light";
+
+    /// <summary>
     /// The sub-group of the kind toggles.
     /// </summary>
     const string KindGroup = "Kinds of change";
@@ -389,6 +394,12 @@ public sealed class PatchSettings
     // defaults unchanged, so saved settings load as before.
 
     /// <summary>
+    /// #37 Accurate zones (after Workshop 3379831802, src/Zones, 0.3.0): the game's zone map carried on to the coast (fix).
+    /// </summary>
+    [Setting("Accurate zones", Hint = "Zones reach the real coast, so weather and spawns fit there. Idea: Schizophrenic Cat-Lon.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool CoastZones { get; set; } = true;
+
+    /// <summary>
     /// Whether Fixed Farm Storage's changes apply.
     /// </summary>
     [Setting("Fixed Farm Storage", Hint = "Swifvente's mod, merged.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
@@ -412,6 +423,12 @@ public sealed class PatchSettings
     /// </summary>
     [Setting("NPCs actually use their Splint Kits", Hint = "NPCs splint wounds in 6 more AI packages (the rest come with the Unofficial Patches). By FrankieWuzHere.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
     public bool SplintKits { get; set; } = true;
+
+    /// <summary>
+    /// #38 White gorillo fur (after Workshop 3348770158, data/gorillofur.json, 0.3.0) (fix).
+    /// </summary>
+    [Setting("White gorillo fur", Hint = "White gorillos' fur strands are white like the rest of them. Idea: FieryPhoenix.", SubGroup = SmallModsGroup, VisibleWhen = nameof(Detail))]
+    public bool GorilloFur { get; set; } = true;
 
     /// <summary>
     /// #25 Let's Talk (Workshop 1575316590, data/letstalk.json): its changes, merged whole (quality of life).
@@ -661,6 +678,17 @@ public sealed class PatchSettings
 
     #endregion
 
+    #region Walls block lamp light
+
+    /// <summary>
+    /// Whether walls, floors, roofs and doors stop the light of the regular lamps (src/Lamps, 0.3.0).
+    /// </summary>
+    [Setting("Walls block lamp light", Hint = "Lamps no longer shine through walls, floors and doors. No ray tracing; steps aside while Lamp shadows is on.",
+        SubGroup = LampGroup, Header = true)]
+    public bool LampWalls { get; set; } = true;
+
+    #endregion
+
     #region Kinds
 
     /// <summary>
@@ -891,7 +919,7 @@ public sealed class PatchSettings
     static readonly (string Key, string Name)[] SourceNames =
     [
         (nameof(Upk), "UPK"), (nameof(Shidan), "Shidan"), (nameof(Crunk), "Crunk"), (nameof(Meitou), "own fixes"), (nameof(RaceRules), "race rules"),
-        (nameof(LongerContracts), "longer contracts"),
+        (nameof(LongerContracts), "longer contracts"), (nameof(LampWalls), "walls block lamp light"),
     ];
 
     /// <summary>
@@ -1015,6 +1043,10 @@ public sealed class PatchSettings
         new(nameof(TradeRoutes), ToggleScope.Source, "traderoutes", ""),
         new(nameof(FoodForEveryone), ToggleScope.Source, "foodforeveryone", ""),
         new(nameof(BackpackDistribution), ToggleScope.Source, "backpacks", ""),
+        new(nameof(GorilloFur), ToggleScope.Source, "gorillofur", ""),
+        // Code, not record changes: no data file, so every preset keeps them on.
+        new(nameof(CoastZones), ToggleScope.Source, "coastzones", ""),
+        new(nameof(LampWalls), ToggleScope.Source, "lampwalls", ""),
         new(nameof(LongerContracts), ToggleScope.Source, "longercontracts", ""),
         .. Rules.RaceRules.All.Select(r => new Toggle("Rule" + r.Key, ToggleScope.Heading, RuleSets.Source, r.Heading)),
     ];

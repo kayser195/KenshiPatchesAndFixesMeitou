@@ -227,6 +227,9 @@ else
     cubicSets.Add(StorageSources.CubicIcon(cubicDropped.Single().Edits.Single(), cubicSets.Single()));
 }
 FoodcubeIcon.Write(options.Game, options.Out);
+GorilloFur.Write(options.Game, options.Out);
+CoastZones.Write(options.Game, options.Out);
+files.Add(GorilloFur.Data());
 // Training Dummy (Attack Stat) Tweak: the three melee dummies' skill caps.
 string? dummyPath = installed.GetValueOrDefault(StorageSources.DummyMod);
 var dummySets = dummyPath is null

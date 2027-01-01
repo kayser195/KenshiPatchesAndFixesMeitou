@@ -6,6 +6,8 @@
        icons/, licenses/). -->
 
   <PropertyGroup>
+    <!-- The lamp fix and the zone map reach MeitouClient internals (src/Lamps, src/Zones); everything else uses the public API. -->
+    <MeitouPublicized>true</MeitouPublicized>
     <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>KenshiPatchesAndFixesMeitou</AssemblyName>
     <RootNamespace>KenshiPatchesAndFixesMeitou</RootNamespace>
@@ -29,6 +31,7 @@
 
   <!-- The generator and the tests are projects of their own. -->
   <ItemGroup>
+    <InternalsVisibleTo Include="EngineTests" />
     <Compile Remove="tools/**;tests/**" />
     <None Remove="tools/**;tests/**" />
   </ItemGroup>
@@ -62,11 +65,17 @@
     <!-- 0.2.0, decision D4(a): the one picture this mod ships, the Foodcube's 2x2 icon. tools/DataGen cuts it from the game's own
          data/items/icons/Foodcube.png (git-ignored, like the data); data/cubiccubes.json points the Foodcube's icon at it. -->
     <None Include="icons/Foodcube_2x2.png" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Made by tools/DataGen from the game's own gorillo picture (git-ignored, like the icon); data/gorillofur.json names it. -->
+    <None Include="textures/KpafWhiteGorilloFur.dds" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Made by tools/DataGen from the game's own zone and height maps (git-ignored); src/Zones reads it. -->
+    <None Include="zones/KpafZones.tga" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Target Name="CheckFoodcubeIcon" BeforeTargets="CopyFilesToOutputDirectory">
     <Error Condition="!Exists('$(MSBuildProjectDirectory)/icons/Foodcube_2x2.png')"
            Text="icons/Foodcube_2x2.png is missing: run tools/DataGen, which cuts it from the game's data/items/icons/Foodcube.png (data/cubiccubes.json names it)." />
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/textures/KpafWhiteGorilloFur.dds') Or !Exists('$(MSBuildProjectDirectory)/zones/KpafZones.tga')"
+           Text="textures/KpafWhiteGorilloFur.dds or zones/KpafZones.tga is missing: run tools/DataGen, which makes them from the game's own files." />
   </Target>
 
   <!-- The .mod must be a real FCS file (type 16 or 17 header, 0 records): MeitouClient refuses one shorter than its 4-byte file type or of a

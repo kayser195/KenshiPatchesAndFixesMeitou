@@ -201,11 +201,11 @@ static class Scenarios
     {
         var run = Harness.Run(Harness.BaseGame());
         var files = AllSets(run).SelectMany(s => s.Edits).SelectMany(Filenames).ToList();
-        // 0.2.0, D4(a): the one exception is this mod's own Foodcube picture, which it ships.
-        const string Icon = @".\mods\KenshiPatchesAndFixesMeitou\icons\Foodcube_2x2.png";
-        t.That(files.Count > 0 && files.Count(f => f == Icon) == 1
-            && files.Where(f => f != Icon).All(f => !f.Replace('\\', '/').TrimStart('.', '/').StartsWith("mods/", StringComparison.OrdinalIgnoreCase)),
-            $"no edit points a field at another mod's folder ({files.Count} filename values: under the game's data, and this mod's own Foodcube picture)");
+        // 0.2.0, D4(a): the exceptions are this mod's own pictures, which it ships: the Foodcube's and (0.3.0) the white gorillo's.
+        const string Icon = @".\mods\KenshiPatchesAndFixesMeitou\icons\Foodcube_2x2.png", Fur = @".\mods\KenshiPatchesAndFixesMeitou\textures\KpafWhiteGorilloFur.dds";
+        t.That(files.Count > 0 && files.Count(f => f == Icon) == 1 && files.Count(f => f == Fur) == 2
+            && files.Where(f => f != Icon && f != Fur).All(f => !f.Replace('\\', '/').TrimStart('.', '/').StartsWith("mods/", StringComparison.OrdinalIgnoreCase)),
+            $"no edit points a field at another mod's folder ({files.Count} filename values: under the game's data, and this mod's own Foodcube and fur pictures)");
 
         string report = File.ReadAllText(Path.Combine(Harness.ModFolder, "../../../left-out-assets.md"));
         var listed = System.Text.RegularExpressions.Regex.Matches(report, @"^- `([^`]+)`", System.Text.RegularExpressions.RegexOptions.Multiline)

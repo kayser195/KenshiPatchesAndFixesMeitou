@@ -179,7 +179,7 @@ static class DummyScenarios
             "the other merged mods' warning is unchanged");
         t.That(OriginalMods.Warned(loaded, new PatchSettings { TrainingDummyLevels = false }).Count == 0
             && OriginalMods.Warned(loaded, new PatchSettings { TrainingDummy = false }).Count == 0, "no warning with its heading or source off");
-        t.That(new PatchSettings { TrainingDummy = false }.Summary().Contains("37 of 38 small mods on"),
+        t.That(new PatchSettings { TrainingDummy = false }.Summary().Contains("39 of 40 small mods on"),
             "the In force line counts it off among the small mods (0.2.2: counted, no longer named)");
     }
 

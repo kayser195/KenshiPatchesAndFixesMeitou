@@ -1,6 +1,6 @@
 # Kenshi Patches and Fixes Meitou
 
-A code mod for [MeitouClient](https://github.com/VlcekM/MeitouClient) (the Kenshi client port, 0.49.1 or later) that merges several Kenshi fix and tweak mods
+A code mod for [MeitouClient](https://github.com/VlcekM/MeitouClient) (the Kenshi client port, 0.61.0 or later) that merges several Kenshi fix and tweak mods
 into one, with no conflicts between them, and lets you turn each part on or off in game. Published on the Steam Workshop as item
 [3858034539](https://steamcommunity.com/sharedfiles/filedetails/?id=3858034539).
 
@@ -23,7 +23,7 @@ Fixes and tweaks from three large compilations, plus small mods taken in whole, 
 | Training Dummy (Attack Stat) Tweak | Kotegiri | [807715809](https://steamcommunity.com/sharedfiles/filedetails/?id=807715809) |
 | Guards Give a Shit (AI Enhancement Mod), `GuardsGiveAShit.mod` | Kindrad | read from your install when present |
 
-Since 0.2.0, more small mods, each one data file (`data/<key>.json`) and one row under "Small mods": 28 merged whole, and since 0.2.3 one
+Since 0.2.0, more small mods, each one data file (`data/<key>.json`) and one row under "Small mods" (Noble Hunter Wear Footwear Now! has two of each): 32 merged whole (four of them since 0.3.0), and since 0.2.3 one
 (Hard labor uses strength) carried for its mine storage only. Listed here in the order they load (their conflicts with the rest of the data, and with other mods you may have, are decided in `tools/DataGen/SmallMods.cs`).
 The kind is the one the mod uses since 0.2.2 (`src/Settings/SmallModKinds.cs`); four data files still say otherwise and are overridden when
 they load: Complex AI - Anti-Assassinate (data: fix), Trade While Disguised, Prisoner Cages Now! and Drinkable Water (data: quality of life):
@@ -59,6 +59,10 @@ they load: Complex AI - Anti-Assassinate (data: fix), Trade While Disguised, Pri
 | NPCs Have Skeleton Repair Kits | clione | [1785085767](https://steamcommunity.com/sharedfiles/filedetails/?id=1785085767) | balance |
 | Let's Talk | BLKCandy | [1575316590](https://steamcommunity.com/sharedfiles/filedetails/?id=1575316590) | quality of life |
 | Profitable Slavery | Semmy | [1621026948](https://steamcommunity.com/sharedfiles/filedetails/?id=1621026948) | balance |
+| Noble Hunter Wear Footwear Now!, rows "Noble Hunters wear sandals" and "Noble Hunters: hive squads" | Souls. | [3240003628](https://steamcommunity.com/sharedfiles/filedetails/?id=3240003628) | fix (sandals), balance (hive squads) (0.3.0) |
+| Trade Routes Intensified | Jn.B | [1658170081](https://steamcommunity.com/sharedfiles/filedetails/?id=1658170081) | balance (0.3.0) |
+| Food For Everyone! | Squidstick | [1747566489](https://steamcommunity.com/sharedfiles/filedetails/?id=1747566489) | balance (0.3.0) |
+| Backpack Distribution | BLKCandy | [1587201079](https://steamcommunity.com/sharedfiles/filedetails/?id=1587201079) | balance (0.3.0) |
 
 Not merged: More Mercenary Contract Options, Fixing Clipping Issues and Minor Mesh Fixes (keep them as separate mods if you use them).
 General Balance Fixes' rain particle scripts are not shipped; Fix Portrate's character portraits are no longer carried (0.2.0).
@@ -72,7 +76,19 @@ file lacks), conflict decisions where the sources disagree, the same skill-cap t
 worked out on the loaded data (hive dialogue filters), and (0.2.0) **longer mercenary contracts**: every hire menu continues its own
 steps up to 16 days at the base game's own price per day (bodyguards 4, 8 and 16 days at 2,000 cats a day; outpost guards 10 to 16 days
 at 1,000 or 1,500), written from the base game's data alone (`tools/DataGen/Contracts.cs`). The Foodcube's 2x2 picture
-(`icons/Foodcube_2x2.png`) is cut at generation time from the game's own `Foodcube.png`.
+(`icons/Foodcube_2x2.png`) is cut at generation time from the game's own `Foodcube.png`. Three more since 0.3.0:
+
+- **White gorillo fur** (fix): the strands on white gorillos are as light as the fur on their skin, so they no longer look patchy. The
+  picture (`textures/KpafWhiteGorilloFur.dds`) is made at generation time from the game's own (`tools/DataGen/GorilloFur.cs`). The idea is
+  FieryPhoenix's White Gorillo Fur Fix ([3348770158](https://steamcommunity.com/sharedfiles/filedetails/?id=3348770158)); none of its files is used.
+- **Accurate zones** (fix): zones reach the real coast, so weather, farming and spawns fit there. The map (`zones/KpafZones.tga`) is made at
+  generation time from the game's own zone and height maps (`tools/DataGen/CoastZones.cs`): 977 coast pixels without a zone take the nearest
+  one. The idea is Schizophrenic Cat-Lon's Accurate Zones Patch ([3379831802](https://steamcommunity.com/sharedfiles/filedetails/?id=3379831802)); none of its files is used, and the inner borders that mod
+  redraws stay the game's. It steps aside for another mod's zone map.
+- **Walls block lamp light** (`src/Lamps`): lamps and carried lanterns no longer shine through walls, floors and roofs. Background threads
+  work out once per lamp how far its light gets in each direction, and the lighting looks that up: no ray tracing on the graphics card. It
+  steps aside while MeitouClient's own lamp shadows are on, and turns only itself off (with a log line) when a client update changes what it
+  relies on.
 
 ## How it works
 
@@ -93,15 +109,15 @@ The settings page has a **preset** (Fixes only, Balanced, Everything or Custom) 
 quality of life or balance) and a heading; a set applies only while its source, kind and heading are all on. Fixes only turns on fixes,
 Balanced adds quality of life, Everything turns on all. A preset turns on each heading and each source row that holds a change of a kind it
 keeps (Shidan's NPC gear is off in Fixes only and Balanced): the three compilations, this mod's own fixes and the race rules hold fixes and
-stay on in every preset; each small mod has one kind, so its row follows it:
+stay on in every preset; each small mod's row has one kind, so it follows that:
 
 | Small mods (one "Small mods" group since 0.2.2) | Kind | Fixes only | Balanced | Everything |
 |---|---|---|---|---|
-| Fixed Farm Storage, NPCs actually use their Splint Kits | fix | on | on | on |
+| Accurate zones, Fixed Farm Storage, Noble Hunters wear sandals, NPCs actually use their Splint Kits, White gorillo fur | fix | on | on | on |
 | Let's Talk, Vanilla Armor Colors | quality of life | off | on | on |
-| the other 29: 2x Gate Strength, Bigger mine storage, both Complex AI mods, Copper prices 50% lower, Crossbows are now FUN, Cubic Cubes, Drinkable Water, Economy and Food Rebalance, Enhanced Shopping Economy, Forgiving Toughness, General Balance Fixes, Military Crossbowmen, More Skeletons, NPC Purchasing Power, NPCs Have Skeleton Repair Kits, Plate Jackets are Equal, Pocket Change 3.0, Prisoner Cages Now!, Profitable Slavery, Sensible Slavers, shoes become useful, Shops have more items (Lite), Storage Amount Doubled, Stronger Unique Recruits, Trade While Disguised, Training Dummy (Attack Stat) Tweak, Viable Hive Soldiers, Weak Enemies' Squads | balance | off | off | on |
+| the other 33: 2x Gate Strength, Backpack Distribution, Bigger mine storage, both Complex AI mods, Copper prices 50% lower, Crossbows are now FUN, Cubic Cubes, Drinkable Water, Economy and Food Rebalance, Enhanced Shopping Economy, Food For Everyone!, Forgiving Toughness, General Balance Fixes, Military Crossbowmen, More Skeletons, Noble Hunters: hive squads, NPC Purchasing Power, NPCs Have Skeleton Repair Kits, Plate Jackets are Equal, Pocket Change 3.0, Prisoner Cages Now!, Profitable Slavery, Sensible Slavers, shoes become useful, Shops have more items (Lite), Storage Amount Doubled, Stronger Unique Recruits, Trade Routes Intensified, Trade While Disguised, Training Dummy (Attack Stat) Tweak, Viable Hive Soldiers, Weak Enemies' Squads | balance | off | off | on |
 
-The longer mercenary contracts (quality of life) are off in Fixes only. A preset sets the toggles only when you pick it; Custom keeps your
+The longer mercenary contracts (quality of life) are off in Fixes only; Walls block lamp light is on in every preset. A preset sets the toggles only when you pick it; Custom keeps your
 own toggles as they are, and a hand change makes the preset Custom. Under Custom (or with **Show all toggles**) every kind and heading
 toggle, and the Small mods group, is listed.
 An **In force** line sums up what is on, and a **Warning** line names any original mod still enabled. Changes take effect at the next start.
@@ -115,14 +131,14 @@ the log. Its state survives restarts.
 
 ## Requirements
 
-- Kenshi, with MeitouClient 0.49.1 or later (code-mod API 9).
-- The .NET 11 SDK. The build compiles against the `Meitou.References` 0.33.0 package (the newest published; only public API the mod still
-  uses in 0.49.1); the tests and tools load the game's assemblies from an installed MeitouClient release, by default 0.49.1.
+- Kenshi, with MeitouClient 0.61.0 or later (code-mod API 11).
+- The .NET 11 SDK. The build compiles against the `Meitou.References` 0.61.0 package, publicized, as `src/Lamps` and `src/Zones` use the client's
+  internals; the tests and tools load the game's assemblies from an installed MeitouClient release, by default 0.61.0.
 - To generate the data: the original mods, from the Steam Workshop (subscribe to each one above).
 
 ## Generating the data
 
-1. **Get the original mods.** Subscribe to them on the Workshop. DataGen reads the small mods (those of 0.2.0 included; `data/hardlabor.json` is hand-written since 0.2.3 and carried as is) from Steam's Workshop folder
+1. **Get the original mods.** Subscribe to them on the Workshop. DataGen reads the small mods (those of 0.2.0 and 0.3.0 included; `data/hardlabor.json` is hand-written since 0.2.3 and carried as is) from Steam's Workshop folder
    (`steamapps/workshop/content/233860/<id>/`, found from the Kenshi path), and the three compilations from folders next to this project
    (`../Unofficial Patches for Kenshi/`, `../Shidan's Tweaks & Fixes/`, `../CrunkTweakCompilation/`: copy their Workshop folders there,
    or pass `--sources <folder>`).
@@ -131,8 +147,8 @@ the log. Its state survives restarts.
    cd tools/DataGen && ~/.dotnet/dotnet run -c Release -- --game /path/to/Kenshi --out ../..
    ```
    It diffs each original against the base game and writes `data/*.json`, `conflicts.json`, `conflicts.md` and `left-out-assets.md`.
-   Edits that need files only the original's folder holds (icons, meshes) are left out, as a code mod ships no such files; the one
-   picture it ships, the Foodcube's, is cut from the game's own (`icons/`). A new
+   Edits that need files only the original's folder holds (icons, meshes) are left out, as a code mod ships no such files; the three
+   files it ships, the Foodcube's picture (`icons/`), the gorillo fur (`textures/`) and the zone map (`zones/`), are made from the game's own. A new
    disagreement between the sources is printed as `NEW conflict`: decide it in `conflicts.json` (the decision is kept on later runs).
    DataGen stops, before writing anything, if a mod it needs is missing and has never been generated.
 3. **Check (optional):** Data lint reports problems in the base game or a load order:
@@ -168,8 +184,8 @@ of the Workshop copy of item 3858034539, and the build stops if the project's `.
 |---|---|
 | `_KenshiPatchesAndFixesMeitou.info` | `<id>3858034539</id>`, `<mod>KenshiPatchesAndFixesMeitou</mod>`, title and tag |
 | `_KenshiPatchesAndFixesMeitou.img` | the Workshop picture |
-| `KenshiPatchesAndFixesMeitou.mod` | FCS type 17, 0 records, author, Workshop description (at most 7,700 bytes: the build checks it) and the version (header, now 6) |
-| `KenshiPatchesAndFixesMeitou.dll`, `meitou.json`, `data/`, `conflicts.json`, `icons/`, `licenses/` | the mod itself |
+| `KenshiPatchesAndFixesMeitou.mod` | FCS type 17, 0 records, author, Workshop description (at most 7,700 bytes: the build checks it) and the version (header, now 7) |
+| `KenshiPatchesAndFixesMeitou.dll`, `meitou.json`, `data/`, `conflicts.json`, `icons/`, `textures/`, `zones/`, `licenses/` | the mod itself |
 
 The folder, the `.mod`, the `.info`'s `<mod>` and the `_<name>.info` / `_<name>.img` names must all be `KenshiPatchesAndFixesMeitou`.
 
@@ -199,17 +215,23 @@ The `.info`'s title reads "Kenshi Patches and Fixes Meitou", as on the Workshop 
 
 ```
 src/                 the mod: Engine (load, check, apply, log), Model (data format), Rules (race rules), Settings (toggles, presets),
-                     Troubleshoot (the helper), Ui (page rows, notices)
+                     Troubleshoot (the helper), Ui (page rows, notices), Lamps (walls block lamp light), Zones (accurate zones)
 tools/DataGen/       generates data/*.json and conflicts.json from the original mods
 tools/DataLint/      reports problems in the base game, a load order, the race rules and the integration of other mods
 tests/EngineTests/   console test runner (no framework): engine, settings page, helper and race rule scenarios
 licenses/README.md   whose work the data is, and the permissions needed; licenses/CREDITS.md: every author, link and permission status
 data/, conflicts.*,  generated; not in this repository
-left-out-assets.md, reports/, icons/
+left-out-assets.md, reports/, icons/, textures/, zones/
 ```
 
 ## Changes
 
+- **0.3.0:** four more small mods merged whole, each with its own row: Trade Routes Intensified, Food For Everyone!, Backpack Distribution and
+  Noble Hunter Wear Footwear Now! (two rows: the sandals, a fix, and the hive squads, balance); three parts of this mod's own: **White gorillo
+  fur**, **Accurate zones** and **Walls block lamp light** (see [What it merges](#what-it-merges)). Where Trade Routes Intensified sets the
+  same value as Economy and Food Rebalance (15) or Shops have more items (6), those two win, also under Custom with their rows off. The mod
+  finds the player's choices in Meitou's data folder wherever the game was started from. A new Workshop picture. Minimum MeitouClient 0.61.0.
+  `.mod` header version 7.
 - **0.2.3:** "Hard labor uses strength" is removed: hand mining uses Labouring again, with the base game's hunger (1.2), and the 14 mines
   and rocks it moved stay on the base game's jobs. Only its bigger storage is kept, as its own row **Bigger mine storage** (Small mods,
   balance: on in Everything, off in Fixes only and Balanced): the base game's three hand mining jobs (Ore mine, Stone mine, copper mine) hold

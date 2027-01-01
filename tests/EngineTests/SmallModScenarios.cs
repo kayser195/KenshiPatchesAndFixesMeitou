@@ -32,7 +32,7 @@ static class SmallModScenarios
         ("pocketchange", "Pocket Change 3.0"), ("skeletonkits", "NPCs Have Skeleton Repair Kits"), ("letstalk", "Let's Talk"),
         ("profitableslavery", "Profitable Slavery"), ("nobleshoes", "Noble Hunter wear Footwear now"),
         ("noblesquads", "Noble Hunter wear Footwear now"), ("traderoutes", "Trade Prices"), ("foodforeveryone", "Food4Everyone"),
-        ("backpacks", "Backpack Distribution"),
+        ("backpacks", "Backpack Distribution"), ("gorillofur", "monkefurfix"),
     ];
 
     /// <summary>
@@ -89,7 +89,7 @@ static class SmallModScenarios
         t.That(run.Problem is null, "the merge check accepts everything");
 
         var kinds = Small.ToDictionary(s => s.Source, s => Of(run, s.Source).Select(c => c.Kind).Distinct().Single());
-        t.That(kinds.Where(k => k.Value == Kinds.Fix).Select(k => k.Key).Order().SequenceEqual(["nobleshoes", "splints"])
+        t.That(kinds.Where(k => k.Value == Kinds.Fix).Select(k => k.Key).Order().SequenceEqual(["gorillofur", "nobleshoes", "splints"])
             && kinds.Where(k => k.Value == Kinds.Qol).Select(k => k.Key).Order().SequenceEqual(["armorcolors", "letstalk"]),
             "kinds as SmallModKinds says (0.2.2): Fix #28; QoL #25 #30; Balance the rest (#6 was fix, #1 #9 #15 quality of life in the data)");
 
@@ -97,7 +97,7 @@ static class SmallModScenarios
         var fixesOnly = PatchSettings.From(PatchSettings.Toggles.ToDictionary(x => x.Key, x => new Presets(files).Value(x, Presets.FixesOnly) ? "true" : "false"));
         var fixes = Harness.Run(Harness.BaseGame(), fixesOnly);
         t.That(Small.All(s => Of(fixes, s.Source).All(c => fixes.Summary.Outcomes[c.Id] == (c.Kind == Kinds.Fix ? Outcome.Applied : Outcome.Off))),
-            "Fixes only: the fix mod mods (Splint Kits, the sandals) apply, the rest are off");
+            "Fixes only: the fix mod mods (Splint Kits, the sandals, the fur) apply, the rest are off");
         var off = Harness.Run(Harness.BaseGame(), new PatchSettings { ShopsMoreItems = false });
         t.That(Of(off, "shopsmoreitems").All(s => off.Summary.Outcomes[s.Id] == Outcome.Off)
             && off.Files.Sources.Where(f => f.Source != "shopsmoreitems").SelectMany(f => f.ChangeSets).All(s => off.Summary.Outcomes[s.Id] != Outcome.Off),

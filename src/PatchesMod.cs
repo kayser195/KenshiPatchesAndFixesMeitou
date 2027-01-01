@@ -1,7 +1,10 @@
+using HarmonyLib;
 using KenshiPatchesAndFixesMeitou.Engine;
+using KenshiPatchesAndFixesMeitou.Lamps;
 using KenshiPatchesAndFixesMeitou.Settings;
 using KenshiPatchesAndFixesMeitou.Troubleshoot;
 using KenshiPatchesAndFixesMeitou.Ui;
+using KenshiPatchesAndFixesMeitou.Zones;
 using Meitou.Modding;
 
 namespace KenshiPatchesAndFixesMeitou;
@@ -49,7 +52,40 @@ public sealed class PatchesMod : IMod, IModDataPhase
         s_summary = engine.Run(files);
         s_files = files;
         s_late = (settings, engine.Plan, engine.Held);
+        PatchGame(context, settings);
     }
+
+    /// <summary>
+    /// The fixes that are code, not record changes, each on its own: one that does not fit this MeitouClient is left out with a log line. In the
+    /// data phase, as the zone map is read and the world's shaders are made before <see cref="Initialize"/>.
+    /// </summary>
+    static void PatchGame(ModDataContext context, PatchSettings settings)
+    {
+        if (s_patched) return;
+
+        s_patched = true;
+        if (settings.LampWalls) Try("walls block lamp light", harmony => LampWalls.Install(harmony, context.Log));
+        if (settings.CoastZones) Try("accurate zones", harmony => CoastMap.Install(harmony, context.Folder, context.Log));
+
+        void Try(string name, Action<Harmony> install)
+        {
+            var harmony = new Harmony($"{context.Id}.{name}");
+            try
+            {
+                install(harmony);
+            }
+            catch (Exception e)
+            {
+                harmony.UnpatchAll(harmony.Id);
+                context.Log($"{name}: left out, it does not fit this MeitouClient: {e.Message}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether <see cref="PatchGame"/> ran: once a start, however often the data phase does.
+    /// </summary>
+    static bool s_patched;
 
     /// <summary>
     /// Runs the race rules on the data every mod's first pass made, under the same settings and helper step, and queues the held explicit edits

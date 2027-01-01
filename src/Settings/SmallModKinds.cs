@@ -21,9 +21,11 @@ public static class SmallModKinds
     /// </summary>
     public static readonly (string Key, string Source, string Kind)[] All =
     [
+        (nameof(PatchSettings.CoastZones), "coastzones", Kinds.Fix),
         (nameof(PatchSettings.FarmStorage), "farmstorage", Kinds.Fix),
         (nameof(PatchSettings.NobleHunterShoes), "nobleshoes", Kinds.Fix),
         (nameof(PatchSettings.SplintKits), "splints", Kinds.Fix),
+        (nameof(PatchSettings.GorilloFur), "gorillofur", Kinds.Fix),
         (nameof(PatchSettings.LetsTalk), "letstalk", Kinds.Qol),
         (nameof(PatchSettings.VanillaArmorColors), "armorcolors", Kinds.Qol),
         (nameof(PatchSettings.StrongerGates), "strongergates", Kinds.Balance),

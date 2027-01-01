@@ -1,7 +1,8 @@
 # Licences and permissions
 
-This folder holds no files from the original mods, and none of their files are shipped with this mod. The one picture this mod ships,
-`icons/Foodcube_2x2.png`, is cut at generation time from the base game's own `data/items/icons/Foodcube.png`.
+This folder holds no files from the original mods, and none of their files are shipped with this mod. The three files this mod ships
+besides its data, `icons/Foodcube_2x2.png`, `textures/KpafWhiteGorilloFur.dds` and `zones/KpafZones.tga`, are made at generation time from the
+base game's own files.
 
 The edit data in `data/` is generated from the original mods below (`tools/DataGen` diffs each one against the base game). The changes in
 it are their authors' work, and none of these mods publishes a licence, so **written permission from each author is needed before the
@@ -19,10 +20,14 @@ permission (or the mod's licence) here as a text file once given, as MeitouPathf
 | Cubic Cubes (Workshop title "Foodcubes³"); its picture is not shipped (this mod cuts its own from the game's `Foodcube.png`) | Nernbutt | [1660366171](https://steamcommunity.com/sharedfiles/filedetails/?id=1660366171) | not yet asked |
 | Training Dummy (Attack Stat) Tweak: the idea and the records (the values used are this mod's own) | Kotegiri | [807715809](https://steamcommunity.com/sharedfiles/filedetails/?id=807715809) | not yet asked |
 
-| The 29 small mods of 0.2.0 (General Balance Fixes … Profitable Slavery; since 0.2.3, 28 merged whole and Hard labor uses strength's mine storage only), each listed with its author, Workshop link, credit lines and the permission its file states | see [`CREDITS.md`](CREDITS.md) | | not yet asked (all 29) |
+| The 33 small mods of 0.2.0 and 0.3.0 (General Balance Fixes … Noble Hunter Wear Footwear Now!; 32 merged whole and Hard labor uses strength's mine storage only), each listed with its author, Workshop link, credit lines and the permission its file states | see [`CREDITS.md`](CREDITS.md) | | not yet asked (all 33) |
 
 Ask about the mods each compilation bundles as well. More Mercenary Contract Options, Fixing Clipping Issues and Minor Mesh Fixes are not
 merged (see `CREDITS.md`); the longer mercenary contracts are this mod's own work, from the base game's data alone. Since 0.2.1, Shidan's
 race group "Dead Hive" is not included: it duplicated the Deadhive races' place under Hive and made the game count them as "Dead Hive".
+
+Since 0.3.0, White gorillo fur (idea: FieryPhoenix's White Gorillo Fur Fix, [3348770158](https://steamcommunity.com/sharedfiles/filedetails/?id=3348770158)) and Accurate zones (idea: Schizophrenic Cat-Lon's
+Accurate Zones Patch, [3379831802](https://steamcommunity.com/sharedfiles/filedetails/?id=3379831802)) use none of those mods' files: both are made from the base game's own. Walls block lamp light is this
+mod's own work.
 
 This mod's own code (everything in the source repository) is licensed under the MIT licence; that licence does not cover the data above.

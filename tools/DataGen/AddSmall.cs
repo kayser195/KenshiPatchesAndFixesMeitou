@@ -18,6 +18,11 @@ static class AddSmall
     public static void Run(Options options, GameDatabase db, IReadOnlyDictionary<string, string> mods, IReadOnlyDictionary<string, DataFile> previous,
         Func<string, string> hash)
     {
+        // This mod's own fur picture and the set that uses it: made anew each time, they need no other mod.
+        GorilloFur.Write(options.Game, options.Out);
+        CoastZones.Write(options.Game, options.Out);
+        File.WriteAllText(Path.Combine(options.Out, "data", GorilloFur.Key + ".json"), JsonSerializer.Serialize(GorilloFur.Data(), Formats.Json) + "\n");
+
         var added = SmallMods.ReadAll(mods, previous, db).Where(r => !previous.ContainsKey(r.Mod.Key)).ToList();
         if (added.Count == 0)
         {

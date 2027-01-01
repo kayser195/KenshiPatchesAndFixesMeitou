@@ -19,9 +19,9 @@ be read when this list was made, so a page may say more. Permission to share the
 | Cubic Cubes ("Foodcubes³"): its records; its picture is not shipped (this mod cuts its own 2x2 picture from the game's `Foodcube.png`) | Nernbutt | [1660366171](https://steamcommunity.com/sharedfiles/filedetails/?id=1660366171) | not yet asked |
 | Training Dummy (Attack Stat) Tweak: the idea and the records (the values used are this mod's own) | Kotegiri | [807715809](https://steamcommunity.com/sharedfiles/filedetails/?id=807715809) | not yet asked |
 
-## The small mods (0.2.0): 28 merged whole, one in part
+## The small mods (0.2.0 and 0.3.0): 32 merged whole, one in part
 
-Each is one data file (`data/<key>.json`) and one settings row under "Small mods". The numbers are those of the design report.
+Each is one data file (`data/<key>.json`) and one settings row under "Small mods" (Noble Hunter Wear Footwear Now! has two of each). The numbers are those of the design report.
 
 | # | Mod (file) | Author | Workshop | Thanks (quoted) | Permission (quoted) | Asked |
 |---|---|---|---|---|---|---|
@@ -54,6 +54,17 @@ Each is one data file (`data/<key>.json`) and one settings row under "Small mods
 | 30 | Vanilla Armor Colors (`Vanilla Armor Colors.mod`) | SCARaw | [3124062540](https://steamcommunity.com/sharedfiles/filedetails/?id=3124062540) | (a Nexus mirror link) | none found in its `.mod` header | not yet asked |
 | 31 | Pocket Change 3.0 (`Pocket Change 3.0.mod`) | Huerta | [2773013218](https://steamcommunity.com/sharedfiles/filedetails/?id=2773013218) | "Thanks to the author of Pocket Change Benishe323." | none found in its `.mod` header | not yet asked |
 | 32 | NPC Purchasing Power (`NPCPurchasingPower.mod`) | Gravenwitch | [3317646548](https://steamcommunity.com/sharedfiles/filedetails/?id=3317646548) | none | none found in its `.mod` header | not yet asked |
+| 33 | Noble Hunter Wear Footwear Now! (`Noble Hunter wear Footwear now.mod`), since 0.3.0 | Souls. | [3240003628](https://steamcommunity.com/sharedfiles/filedetails/?id=3240003628) | none | none found in its `.mod` header | not yet asked |
+| 34 | Trade Routes Intensified (`Trade Prices.mod`), since 0.3.0 | Jn.B | [1658170081](https://steamcommunity.com/sharedfiles/filedetails/?id=1658170081) | none | none found in its `.mod` header | not yet asked |
+| 35 | Food For Everyone! (`Food4Everyone.mod`), since 0.3.0 | Squidstick | [1747566489](https://steamcommunity.com/sharedfiles/filedetails/?id=1747566489) | none | none found in its `.mod` header | not yet asked |
+| 36 | Backpack Distribution (`Backpack Distribution.mod`), since 0.3.0 | BLKCandy | [1587201079](https://steamcommunity.com/sharedfiles/filedetails/?id=1587201079) | none | none found in its `.mod` header | not yet asked |
+
+## Ideas
+
+- **White gorillo fur** (0.3.0) is the idea of FieryPhoenix's White Gorillo Fur Fix ([3348770158](https://steamcommunity.com/sharedfiles/filedetails/?id=3348770158)); its picture is made from the base
+  game's own and none of that mod's files is used.
+- **Accurate zones** (0.3.0) is the idea of Schizophrenic Cat-Lon's Accurate Zones Patch ([3379831802](https://steamcommunity.com/sharedfiles/filedetails/?id=3379831802)); its map is made from the base
+  game's own and none of that mod's files is used.
 
 ## Not included
 

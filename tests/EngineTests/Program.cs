@@ -44,7 +44,7 @@ static class Program
         // TEST_SHARD="2/5" runs the scenarios 2, 7, 12 ... so five processes can share the list.
         int[] shard = [.. (Environment.GetEnvironmentVariable("TEST_SHARD") ?? "").Split('/', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse)];
         int index = 0;
-        foreach (var (name, scenario) in Scenarios.All.Concat(MeitouScenarios.All).Concat(StorageScenarios.All).Concat(DummyScenarios.All).Concat(RuleScenarios.All).Concat(PageScenarios.All).Concat(WorkshopScenarios.All).Concat(SmallModScenarios.All).Concat(MineStorageScenarios.All))
+        foreach (var (name, scenario) in Scenarios.All.Concat(MeitouScenarios.All).Concat(StorageScenarios.All).Concat(DummyScenarios.All).Concat(RuleScenarios.All).Concat(PageScenarios.All).Concat(WorkshopScenarios.All).Concat(SmallModScenarios.All).Concat(MineStorageScenarios.All).Concat(CodeFixScenarios.All))
         {
             if (args.Length > 0 && !name.Contains(args[0], StringComparison.OrdinalIgnoreCase)) continue;
             if (shard.Length == 2 && index++ % shard[1] != shard[0]) continue;

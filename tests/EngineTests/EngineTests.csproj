@@ -12,6 +12,8 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <MeitouPublicized>true</MeitouPublicized>
+    <!-- The mod carries the same access attribute (its internals are visible here). -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
     <MeitouGameDir Condition="'$(MeitouGameDir)' == ''">$(HOME)/.local/share/Meitou/versions/0.61.0</MeitouGameDir>
   </PropertyGroup>
 

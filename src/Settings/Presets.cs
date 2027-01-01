@@ -52,6 +52,7 @@ public sealed class Presets
     {
         nameof(PatchSettings.NobleHunterShoes), nameof(PatchSettings.NobleHunterSquads), nameof(PatchSettings.TradeRoutes),
         nameof(PatchSettings.FoodForEveryone), nameof(PatchSettings.BackpackDistribution),
+        nameof(PatchSettings.GorilloFur), nameof(PatchSettings.CoastZones), nameof(PatchSettings.LampWalls),
     };
 
     /// <summary>

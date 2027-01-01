@@ -60,6 +60,8 @@ public sealed class OriginalMods
         ("Trade Prices.mod", nameof(PatchSettings.TradeRoutes), null),
         ("Food4Everyone.mod", nameof(PatchSettings.FoodForEveryone), null),
         ("Backpack Distribution.mod", nameof(PatchSettings.BackpackDistribution), null),
+        ("monkefurfix.mod", nameof(PatchSettings.GorilloFur), null),
+        ("Accurate Zones Patch.mod", nameof(PatchSettings.CoastZones), null),
     ];
 
     /// <summary>

@@ -47,10 +47,10 @@ public static class SavedSettings
     }
 
     /// <summary>
-    /// The settings file, or null when there is none.
+    /// The settings file, or null when there is none: in Meitou's data folder, wherever the game was started from, else beside the game.
     /// </summary>
     static string? Find() =>
-        new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory }
+        new[] { Meitou.Content.DataFolder.Root, Directory.GetCurrentDirectory(), AppContext.BaseDirectory }
             .Select(folder => Path.Combine(folder, FileName))
             .FirstOrDefault(File.Exists);
 

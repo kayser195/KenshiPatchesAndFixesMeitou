@@ -27,7 +27,7 @@ public sealed class DataFiles
         "strongergates", "splints", "cheapcopper", "sensibleslavers", "prisonercages", "platejackets", "moreskeletons", "antisneak",
         "antiassassinate", "hardlabor", "funcrossbows", "drinkablewater", "usefulshoes", "shoppingecon", "purchasingpower", "econfood",
         "shopsmoreitems", "pocketchange", "skeletonkits", "letstalk", "profitableslavery", "nobleshoes", "noblesquads", "traderoutes",
-        "foodforeveryone", "backpacks", "longercontracts",
+        "foodforeveryone", "backpacks", "gorillofur", "longercontracts",
     ];
 
     /// <summary>
