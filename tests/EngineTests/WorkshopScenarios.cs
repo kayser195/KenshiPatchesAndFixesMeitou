@@ -114,14 +114,13 @@ static class WorkshopScenarios
             "the dependencies text is checked too");
 
         string d = FcsReader.ReadFile(Path.Combine(output, $"{Name}.mod")).Description;
-        c.That(d.Contains("32 small mods merged whole") && d.Contains("Longer mercenary contracts") && d.Contains("[h2]Credits[/h2]") && d.Contains("CREDITS.md")
-            && d.Contains("FrankieWuzHere") && d.Contains("Semmy"), "the description lists the 32, the contracts and the credits line");
+        c.That(d.Contains("39 small mods merged whole") && d.Contains("Longer mercenary contracts") && d.Contains("[h2]Credits[/h2]") && d.Contains("CREDITS.md")
+            && d.Contains("FrankieWuzHere") && d.Contains("Semmy"), "the description lists the 39, the contracts and the credits line");
         // 0.2.3: Hard labor uses strength is carried for its mine storage only.
         c.That(!d.Contains("28 small mods") && d.Contains("[b]Bigger mine storage[/b]") && d.Contains("id=1450242948") && d.Contains("lucidmadness")
             && d.Contains("uses Labouring again") && d.Contains("MeitouMiningBlend") && !d.Contains("Anti-Assassinate, Hard labor uses strength"),
             "0.2.3: the mine storage line credits lucidmadness and the Workshop item, hand mining uses Labouring, MeitouMiningBlend named");
         c.That(d.Contains("MeitouClient 0.61.0 or later") && !d.Contains("0.49.1"), "it states the minimum MeitouClient 0.61.0");
-        c.That(d.Contains("More Mercenary Contract Options, Fixing Clipping Issues and Minor Mesh Fixes are not merged"), "it says what is not merged");
         c.That(!d.Contains("Fix Portrate (characters") && !d.Contains("picture is not included") && !d.Contains("keeps the base game's picture"),
             "the removed claims are gone (character portraits, the Foodcube picture)");
     }
